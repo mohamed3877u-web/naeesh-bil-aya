@@ -3,6 +3,8 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,6 +32,15 @@ jobs:
         with:
           name: test-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish APK for direct download
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk naeesh-bil-aya.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: نعيش بالآية — آخر نسخة تجربة
+          prerelease: true
+          make_latest: false
+          files: naeesh-bil-aya.apk
       - name: Build signed AAB for Google Play
         if: env.HAS_KEY == 'true'
         working-directory: android
