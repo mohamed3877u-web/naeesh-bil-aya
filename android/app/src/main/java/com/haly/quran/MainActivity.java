@@ -14,6 +14,8 @@ public class MainActivity extends BridgeActivity {
             WebSettings s = this.bridge.getWebView().getSettings();
             // keep the app layout stable even when the phone's system font size is large
             s.setTextZoom(100);
+            // no Android 12+ stretch overscroll: it made the bottom bar look like it moves up and down
+            this.bridge.getWebView().setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
             // keep the app's own light design even when the phone is in dark mode
             if (Build.VERSION.SDK_INT >= 33) {
                 s.setAlgorithmicDarkeningAllowed(false);
