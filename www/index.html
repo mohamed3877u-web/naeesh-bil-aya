@@ -738,6 +738,7 @@ body.reading #pgfab{display:block}body.reading:not(.rdui) #pgfab:not(.on){opacit
 .prcard{position:relative;border:1px solid rgba(20,83,45,.25)}.prx{position:absolute;top:8px;left:10px;border:0;background:none;font-size:16px;cursor:pointer;color:var(--muted)}
 html,body{overscroll-behavior-y:none}
 body::before{content:'';position:fixed;top:0;left:0;right:0;height:var(--safe-area-inset-top,env(safe-area-inset-top,0px));background:var(--bg);z-index:90;pointer-events:none}
+#tjbtn,#tjleg,#mread #tjleg{display:none!important}
 </style>
 <style>
 /*
@@ -1239,7 +1240,7 @@ function tjRules(t){const W=tjParse(t),F=[];W.forEach((cl,wi)=>cl.forEach((c,ci)
     if(bare(c)&&!TJ_MADDL.includes(b)&&b!=='ن'&&b!=='م'&&n&&has(n,'ّ')&&k!==L){c.k='sl';return}
   });
   return {W,F}}
-let TJD=null;const tjP=fetch('data/tajweed.json').then(r=>r.json()).then(d=>{TJD=d;return d}).catch(()=>null);
+let TJD=null;const tjP=Promise.resolve(null);
 function tjV(s,a,f,t){const v=Q[s-1].v[a-1];f=f||0;if(t==null)t=v.length;const d=TJD&&TJD.d[s-1]&&TJD.d[s-1][a-1];if(!d)return f===0&&t===v.length?tjHTML(v,esc):esc(v.slice(f,t));let h='',p=f;for(let i=0;i<d.length;i+=3){let st=d[i],en=st+d[i+1];if(en<=f||st>=t)continue;st=Math.max(st,f);en=Math.min(en,t);if(st>p)h+=esc(v.slice(p,st));h+=`<span class="tj-${TJD.c[d[i+2]]}">${esc(v.slice(st,en))}</span>`;p=en}return h+esc(v.slice(p,t))}
 function tjHTML(t,esc){const {W,F}=tjRules(t);let k=0;return W.map(cl=>{let h='',cur='',buf='';const flush=()=>{if(buf)h+=cur?`<span class="tj-${cur}">${esc(buf)}</span>`:esc(buf);buf=''};
   cl.forEach(c=>{const f=F[k++];if(f.k!==cur){flush();cur=f.k}buf+=c.b+c.m});flush();return h}).join(' ')}
@@ -1379,7 +1380,7 @@ const TJR=[
  ['ق','أحكام تانية',[
   ['qq','القلقلة','نبرة واضحة','حروف «قُطبُ جَدٍ» لما تكون ساكنة، بتتنطق بنبرة واهتزاز في المخرج. وبتبقى أقوى لو وقفت عليها في آخر الآية.','ق ط ب ج د',[113,1]],
   ['sl','حروف مش بتتنطق','لا يُنطق','همزة الوصل في وسط الكلام، واللام الشمسية، والحروف الزيادة في الرسم، والحرف اللي بيتدغم في اللي بعده. بتتكتب ومش بتتقري.','',[114,1]]]]];
-const tjOn=()=>!!store.get('tajweed',false);
+const tjOn=()=>false;
 tjP.then(d=>{if(d&&tjOn()&&!$('#mread').classList.contains('hidden')&&curPage&&mmode()!=='print')renderPage(curPage)});
 const TJLEG=[['m6','مد لازم ٦ حركات'],['m4','مد واجب ٤ أو ٥'],['m2','مد جائز ٢ أو ٤ أو ٦'],['n2','مد حركتان'],['gh','إخفاء ومواضع الغنة'],['qq','قلقلة'],['sl','إدغام وما لا يُلفظ']];
 function tjLegend(){$('#tjleg').innerHTML=TJLEG.map(r=>`<span class="lg"><i style="background:var(--tj-${r[0]})"></i>${r[1]}</span>`).join('')+'<button class="chip more" id="tjmore">📘 شرح الأحكام</button>'}
@@ -2098,7 +2099,7 @@ const AMI={trw:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 
  hizb:'<path d="m12 3 2.6 2.6H18.4v3.8L21 12l-2.6 2.6v3.8h-3.8L12 21l-2.6-2.6H5.6v-3.8L3 12l2.6-2.6V5.6h3.8z"/>',aya:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/>',
  page:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h6"/>',type:'<path d="M4 21h16M6 21V11l6-5 6 5v10M10 21v-5h4v5"/><path d="M12 6V3"/>'};
 const amI=k=>`<svg viewBox="0 0 24 24">${AMI[k]}</svg>`;
-const AMA=[['listen','إستماع'],['tafsir','تفسير الآية'],['mean','معنى الآية'],['words','معاني الكلمات'],['trw','الترجمة (+١٠٠ ترجمة)'],['rec','القارئ'],['img','مشاركة صورة'],['txt','مشاركة نص'],['cpa','نسخ الآية'],['cpp','نسخ الصفحة'],['tj','التجويد'],['fs','حجم الخط'],['mark','حفظ علامة'],['marks','العلامات'],['idx','الفهرس'],['find','بحث'],['bg','الخلفية']];
+const AMA=[['listen','إستماع'],['tafsir','تفسير الآية'],['mean','معنى الآية'],['words','معاني الكلمات'],['trw','الترجمة (+١٠٠ ترجمة)'],['rec','القارئ'],['img','مشاركة صورة'],['txt','مشاركة نص'],['cpa','نسخ الآية'],['cpp','نسخ الصفحة'],['fs','حجم الخط'],['mark','حفظ علامة'],['marks','العلامات'],['idx','الفهرس'],['find','بحث'],['bg','الخلفية']];
 function hizbOf(s,a){const g=gid(s,a);let i=0;while(i<239&&HQ[i+1]<=g)i++;return i}
 function amSel(a){document.querySelectorAll('#rtext .sel').forEach(x=>x.classList.remove('sel'));document.querySelectorAll(`#rtext span.a[data-s="${cur}"][data-a="${a}"],#rtext [data-k="${cur}:${a}"]`).forEach(x=>x.classList.add('sel'))}
 function amOpen(a){selA=a;amSel(a);const m=isMarked(cur,a),pg=pageOf(cur,a);let hq=0;try{hq=hizbOf(cur,a)}catch(x){}
