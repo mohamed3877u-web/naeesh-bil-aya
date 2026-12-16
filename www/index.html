@@ -746,6 +746,15 @@ body.reading #ayplayer{bottom:calc(var(--adh,0px) + 10px + var(--safe-area-inset
 .aprow2{display:flex;justify-content:space-between;align-items:center;margin:4px 2px;font-size:14px}#apname{font-weight:700;font-size:14px}#apname::after{content:' ▾'}#apwhere{background:#f3e6c4;color:#1f5f3a;border-radius:10px;padding:2px 10px;font-weight:700;font-size:13px}
 .aprow3{display:flex;justify-content:center;align-items:center;gap:26px}.aprow3 button{font-size:24px;width:44px;height:44px}.aprow3 button:disabled{opacity:.35}.aprow3 .big{width:56px;height:56px;border:3px solid #fff!important;border-radius:50%;font-size:24px}
 body.ayp #pgfab{display:none!important}body.ayp.reading #rdfab{bottom:calc(var(--adh,0px) + 175px)}
+
+.asmis{margin:10px 0 4px;padding:10px;border-radius:14px;background:light-dark(#fff7e3,#2a2214);border:1px dashed light-dark(#e0c27d,#6a5326)}
+.asmis .asmh{margin:0 0 8px;font-weight:700;font-size:14px}
+.asmis button{display:flex;align-items:center;gap:10px;width:100%;margin:5px 0;padding:9px 12px;border-radius:12px;border:1px solid light-dark(#ead6a8,#4a3a1e);background:light-dark(#fff,#1d180f);color:inherit;font:inherit;font-size:14px;cursor:pointer;text-align:right}
+.asmis button span{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:light-dark(#f6e7c2,#3a2e18);flex:none}
+.asmis button.on{border-color:#2e8b57}.asmis button.on span{background:#2e8b57;color:#fff}
+.asmok{margin:6px 0 0;color:#2e8b57;font-weight:700;font-size:13px}.asmst{margin:4px 0 0;font-size:13px;color:#b5651d;font-weight:700}
+.asbtns{display:flex;flex-wrap:wrap;gap:8px}.asbtns button.on{background:#2e8b57;color:#fff;border-color:#2e8b57}
+.asweak .aswl{margin:2px 0 6px;color:var(--muted)}.asweak .aswp{margin:10px 0 6px;font-weight:700;color:#9a6a12}
 </style>
 <style>
 /*
@@ -2258,6 +2267,7 @@ async function scheduleAll(){const LN=P('LocalNotifications');if(!LN){$('#adhans
         if(ms>now)list.push({id:id++,title:nm==='الفجر'?'الصلاة خير من النوم 🌙':'حان الآن موعد صلاة '+nm,body:nm==='الفجر'?'دوس هنا علشان تصحّي جروب الواتس':'حيّ على الصلاة، حيّ على الفلاح',channelId:'adhan',schedule:{at:new Date(ms),allowWhileIdle:true},extra:{p:nm},smallIcon:'ic_stat_icon'});
         if(bef&&ms-bef*6e4>now)list.push({id:id++,title:`باقي ${bef} دقايق على ${nm}`,body:'جهّز نفسك للصلاة',channelId:'remind',schedule:{at:new Date(ms-bef*6e4),allowWhileIdle:true},smallIcon:'ic_stat_icon'})}}
     for(let d=0;d<10;d++){const day=new Date(now+d*864e5);day.setHours(8,0,0,0);if(day.getTime()>now){const L=LIVE[dayIdx(day)%LIVE.length];list.push({id:900+d,title:(LANG==='ar'?'🌿 عيش الآية النهارده':(trStr('🌿 عيش الآية النهارده')||'🌿')),body:(LANG==='ar'?L[2]:(trStr(L[2])||L[2])),channelId:'remind',schedule:{at:day,allowWhileIdle:true},smallIcon:'ic_stat_icon'})}}
+    if(store.get('asnotif',false)&&window.asP2){try{const A=await window.asP2();for(let d=0;d<10;d++){const day=new Date(now+d*864e5);day.setHours(8,30,0,0);if(day.getTime()>now){const x=A.names[window.asDayIdxOf(day)];list.push({id:960+d,title:'✨ اسم النهارده: '+x.n,body:x.m,channelId:'remind',schedule:{at:day,allowWhileIdle:true},smallIcon:'ic_stat_icon'})}}}catch(x){}}
     await LN.schedule({notifications:list});store.set('notif',true);store.set('schedAt',Date.now());
     $('#adhanst').textContent=`اتجدولت ${ar(list.length)} تنبيه لمدة ١٠ أيام. افتح التطبيق مرة كل كام يوم علشان تتجدد.`;$('#adhanon').textContent='حدّث التنبيهات';
   }catch(e){$('#adhanst').textContent='حصلت مشكلة في التنبيهات: '+(e&&e.message||'')}}
@@ -2731,12 +2741,25 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tpgo]');if
  function drawCard(){const dn=store.get('asdone',{}),N=AS.names,c=N.filter((_,i)=>dn[i]).length,t=N[dayIdx()];
   card.innerHTML=`<div class="ighd"><i>✨</i><div><b>أسماء الله الحسنى</b><small>كل اسم بآيته وحديثه، وشرحه، ولمسة من ابن القيم</small></div></div>
   <button class="asday" data-as="${dayIdx()}"><span><small>اسم النهارده</small><b>${esc(t.n)}</b><small>${esc(t.m)}</small></span><em style="font-style:normal;color:#9a6a12">‹</em></button>
+  ${misHtml(t)}
   <div class="igbar"><span style="width:${Math.round(c/N.length*100)}%;background:#c99a3b"></span></div><small class="note">عرفت ${ar(c)} من ${ar(N.length)} اسم</small>
   <div class="asgrid ${open_?'':'clip'}">${N.map((x,i)=>`<button data-as="${i}" class="${dn[i]?'dn':''}">${esc(x.n)}</button>`).join('')}</div>
   <button class="asmore" data-asmore>${open_?'أقل ▴':'كل الأسماء ('+ar(N.length)+') ▾'}</button>
-  <div class="asbtns"><button data-asfd>💛 فضل الثناء والذكر</button></div>`}
+  <div class="asbtns"><button data-asweak>🌙 أنت الضعيف… وهو الكامل</button><button data-asfd>💛 فضل الثناء والذكر</button>${IS_NATIVE?`<button data-asnot class="${store.get('asnotif',false)?'on':''}">${store.get('asnotif',false)?'🔔 تذكير اسم اليوم شغّال':'🔔 فكّرني باسم اليوم كل صبح'}</button>`:''}</div>`}
+ const MIS=[['🤲','ادعُ ربنا بيه'],['📖','اقرا آيته ومعناه'],['📤','شارك الاسم']];
+ function misHtml(t){const d=store.get('asmis',{})[dayKey()]||[0,0,0],k=misStreak();
+  return `<div class="asmis"><p class="asmh">🎯 مهمة النهارده مع اسم «${esc(t.n)}»</p>${MIS.map(([i,l],j)=>`<button data-asmis="${j}" class="${d[j]?'on':''}"><span>${d[j]?'✓':i}</span>${l}</button>`).join('')}
+   ${d.every(Boolean)?`<p class="asmok">ما شاء الله، خلّصت مهمة النهارده 🌿</p>`:''}${k>1?`<p class="asmst">🔥 ${ar(k)} أيام ورا بعض</p>`:''}</div>`}
+ function misStreak(){const m=store.get('asmis',{}),dk=d=>d.toLocaleDateString('en-CA'),ok=i=>{const v=m[dk(new Date(Date.now()-i*864e5))];return v&&v.every(Boolean)};let i=ok(0)?0:1,k=0;while(i<400&&ok(i)){k++;i++}return k}
+ function misSet(j){const m=store.get('asmis',{}),k=dayKey();m[k]=m[k]||[0,0,0];m[k][j]=1;const keep=Object.keys(m).sort().slice(-60),n={};keep.forEach(x=>n[x]=m[x]);store.set('asmis',n);drawCard()}
+ function openW(){const W=AS.weak||[],vv=([s,a])=>`<div class="dwv">﴿${esc(Q[s-1].v[a-1])} ${vN(a)}﴾</div><small>سورة ${esc(Q[s-1].name)}</small>`;
+  $('#dwbody').innerHTML=`<div class="dwhd"><i>🌙</i><h3>أنت الضعيف… وهو الكامل</h3></div><p class="note" style="text-align:center">كل ما تعرف ضعفك أكتر، تعرف عظمة ربنا أكتر. والكروت دي كلها آيات من القرآن بس.</p>
+  ${W.map(w=>`<div class="dws asweak"><p class="dwl">🌙 ${esc(w.t)}</p><p class="aswl">${esc(w.lw)}</p>${vv(w.w)}<p class="aswp">${esc(w.lp)}</p>${w.p?vv(w.p):''}
+   <div class="asbtns" style="margin-top:6px"><button class="chip" data-share="${(w.p||w.w).join(':')}">🖼 صورة للمشاركة</button>${w.i!=null?`<button class="chip" data-as="${w.i}">✨ اسم «${esc(AS.names[w.i].n)}»</button>`:''}</div></div>`).join('')}`;
+  $('#dwov').hidden=false;const bx=$('#dwov .dwbox');if(bx)bx.scrollTop=0}
+ window.asP2=asP;window.asDayIdxOf=d=>Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)%AS.names.length;
  function openN(i){const x=AS.names[i],dn=store.get('asdone',{}),last=i===AS.names.length-1;
-  const src=x.v?`<div class="dws dwsn"><p class="dwl">📖 في القرآن</p><div class="dwv">﴿${esc(Q[x.v[0]-1].v[x.v[1]-1])} ${vN(x.v[1])}﴾</div><small>سورة ${esc(Q[x.v[0]-1].name)}</small></div>`
+  if(i===dayIdx())misSet(1);const src=x.v?`<div class="dws dwsn"><p class="dwl">📖 في القرآن</p><div class="dwv">﴿${esc(Q[x.v[0]-1].v[x.v[1]-1])} ${vN(x.v[1])}﴾</div><small>سورة ${esc(Q[x.v[0]-1].name)}</small><button class="chip" data-share="${x.v[0]}:${x.v[1]}" data-asshare="${i}">🖼 صورة للمشاركة</button></div>`
    :`<div class="dws"><p class="dwl">💌 في السنة</p><p>${esc(x.h)}</p></div>`;
   $('#dwbody').innerHTML=`<p class="note" style="text-align:center;margin:0">✨ أسماء الله الحسنى · ${ar(i+1)} / ${ar(AS.names.length)}</p><div class="asname">${esc(x.n)}</div>
    ${src}<div class="dws dwtw"><p class="dwl">💡 يعني إيه؟</p><p>${esc(x.m)}</p></div>
@@ -2751,6 +2774,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tpgo]');if
  document.addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(b){Promise.all([asP(),qP]).then(()=>openN(+b.dataset.as));return}
   if(e.target.closest('[data-asmore]')){open_=!open_;drawCard();return}
   if(e.target.closest('[data-asfd]')){asP().then(openF);return}
+  if(e.target.closest('[data-asweak]')){Promise.all([asP(),qP]).then(openW);return}
+  const ms=e.target.closest('[data-asmis]');if(ms){const j=+ms.dataset.asmis;Promise.all([asP(),qP]).then(()=>{const t=dayIdx();if(j===0){misSet(0);toast('﴿وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا﴾ 🤲')}else if(j===1){openN(t)}else{const x=AS.names[t];misSet(2);if(x.v){const b=document.createElement('button');b.dataset.share=x.v.join(':');b.hidden=true;document.body.appendChild(b);b.click();b.remove()}else{const txt=`✨ اسم النهارده: ${x.n}\n${x.m}\n\n${x.h||''}\n— من تطبيق نعيش بالآية`;if(navigator.share)navigator.share({text:txt}).catch(()=>{});else copyW(txt).then(()=>toast('اتنسخ ✓')).catch(()=>{})}}});return}
+  if(e.target.closest('[data-asshare]')){const i=+e.target.closest('[data-asshare]').dataset.asshare;if(i===dayIdx())misSet(2)}
+  if(e.target.closest('[data-asnot]')){const v=!store.get('asnotif',false);store.set('asnotif',v);drawCard();if(v){if(typeof scheduleAll==='function')scheduleAll().then(()=>toast(store.get('notif',false)?'🔔 هيوصلك اسم اليوم كل صبح الساعة ٨:٣٠':'لازم تسمح بالإشعارات الأول'))}else if(store.get('notif',false)&&typeof scheduleAll==='function')scheduleAll();return}
   const d=e.target.closest('[data-asd]');if(!d)return;const dn=store.get('asdone',{}),i=d.dataset.asd;if(dn[i])delete dn[i];else dn[i]=dayKey();store.set('asdone',dn);d.classList.toggle('on',!!dn[i]);d.textContent=dn[i]?'✓ عرفته':'عرفته';drawCard()});}
 
 /* ---------- ترجمات أكتر من ١٠٠ (أونلاين) ---------- */
