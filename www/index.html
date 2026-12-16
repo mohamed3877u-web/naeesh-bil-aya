@@ -755,6 +755,10 @@ body.ayp #pgfab{display:none!important}body.ayp.reading #rdfab{bottom:calc(var(-
 .asmok{margin:6px 0 0;color:#2e8b57;font-weight:700;font-size:13px}.asmst{margin:4px 0 0;font-size:13px;color:#b5651d;font-weight:700}
 .asbtns{display:flex;flex-wrap:wrap;gap:8px}.asbtns button.on{background:#2e8b57;color:#fff;border-color:#2e8b57}
 .asweak .aswl{margin:2px 0 6px;color:var(--muted)}.asweak .aswp{margin:10px 0 6px;font-weight:700;color:#9a6a12}
+
+.amasma{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 4px 4px;padding:10px;border-radius:14px;background:rgba(201,154,59,.15)}
+.amasma small{width:100%;color:#f3e6c4;font-weight:700}.amasma button{border:1px solid #c99a3b;background:rgba(0,0,0,.2);color:#f6dc96;border-radius:20px;padding:6px 14px;font:inherit;font-size:16px;cursor:pointer}
+.asdua .aswl{margin:2px 0 6px;color:var(--muted)}.asdua .aswp{margin:10px 0 4px;font-weight:700;color:#9a6a12}
 </style>
 <style>
 /*
@@ -1015,7 +1019,7 @@ nav.tabs a.on{color:var(--gold);font-weight:700}
   <div id="mread" class="hidden reader">
     <div class="player">
       <div class="row" style="justify-content:space-between">
-        <button class="btn ghost" id="back">رجوع للسور</button><button class="chip" id="toolsbtn">⚙️ التلاوة والأدوات</button><button class="chip" id="pgplay">▶ اسمع الصفحة كاملة</button>
+        <button class="btn ghost" id="back">رجوع للسور</button><button class="chip" id="toolsbtn">⚙️ التلاوة والأدوات</button><button class="chip" id="pgplay">▶ اسمع الصفحة كاملة</button><button class="chip" id="sinfob">🎯 مقاصد السورة</button>
         <b id="rname"></b>
       </div>
       <div class="row rtool" style="margin-top:8px;gap:8px"><button class="btn ghost" id="recpick" style="flex:1;text-align:start;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">🎧 <span id="recname">اختار القارئ</span> ▾</button><select id="reciter" aria-label="قارئ السورة" style="display:none"><option value="">بنحمّل القرّاء…</option></select><select id="ayrec" aria-label="قارئ الآيات" style="flex:1"></select></div><div id="audbox" class="rtool" style="margin-top:8px"></div>
@@ -2121,11 +2125,13 @@ const amI=k=>`<svg viewBox="0 0 24 24">${AMI[k]}</svg>`;
 const AMA=[['listen','إستماع'],['tafsir','تفسير الآية'],['mean','معنى الآية'],['words','معاني الكلمات'],['trw','الترجمة (+١٠٠ ترجمة)'],['rec','القارئ'],['img','مشاركة صورة'],['txt','مشاركة نص'],['cpa','نسخ الآية'],['cpp','نسخ الصفحة'],['fs','حجم الخط'],['mark','حفظ علامة'],['marks','العلامات'],['idx','الفهرس'],['find','بحث'],['bg','الخلفية']];
 function hizbOf(s,a){const g=gid(s,a);let i=0;while(i<239&&HQ[i+1]<=g)i++;return i}
 function amSel(a){document.querySelectorAll('#rtext .sel').forEach(x=>x.classList.remove('sel'));document.querySelectorAll(`#rtext span.a[data-s="${cur}"][data-a="${a}"],#rtext [data-k="${cur}:${a}"]`).forEach(x=>x.classList.add('sel'))}
+function amNames(s,a){if(!window.ASN)return[];const w=asSt(Q[s-1].v[a-1]).split(/\s+/).filter(x=>x&&!/^[ۖ-ۭ۞۩]+$/.test(x)).slice(-3).map(x=>x.replace(/^(و|ف)?(ب|ل)?(ال)?/,''));const out=[];ASN.forEach(([k,i,n])=>{const p=w.indexOf(k);if(p>=0&&!out.some(o=>o[0]===i))out.push([i,n,p])});return out.sort((x,y)=>x[2]-y[2]).slice(0,3)}
 function amOpen(a){selA=a;amSel(a);const m=isMarked(cur,a),pg=pageOf(cur,a);let hq=0;try{hq=hizbOf(cur,a)}catch(x){}
  const lbl={tj:tjOn()?'إيقاف التجويد':'تشغيل التجويد',mark:m?'إزالة العلامة':'حفظ علامة'};
- $('#ambody').innerHTML=`<div class="amhead"><b>سورة ${esc(Q[cur-1].name)} · الآية ${ar(a)}</b><button class="amx" data-am="x" aria-label="قفل">✕</button></div><div class="amgrid">${AMA.filter(([k])=>!(k==='rec'&&!$('#recpick'))&&!(k==='listen'&&!(typeof AYA_AUDIO!=='undefined'&&AYA_AUDIO)&&!$('#lsnbtn'))).map(([k,t])=>`<button data-am="${k}"${k==='listen'&&AYA_AUDIO?` data-play="${cur}:${a}" data-rep="1"`:''}${k==='img'?` data-share="${cur}:${a}"`:''}${(k==='tj'&&tjOn())||(k==='mark'&&m)?' class="on"':''}><span class="ic">${amI(k)}</span><span class="aml">${lbl[k]||t}</span></button>`).join('')}</div>
+ $('#ambody').innerHTML=`<div class="amhead"><b>سورة ${esc(Q[cur-1].name)} · الآية ${ar(a)}</b><button class="amx" data-am="x" aria-label="قفل">✕</button></div><div class="amgrid">${AMA.filter(([k])=>!(k==='rec'&&!$('#recpick'))&&!(k==='listen'&&!(typeof AYA_AUDIO!=='undefined'&&AYA_AUDIO)&&!$('#lsnbtn'))).map(([k,t])=>`<button data-am="${k}"${k==='listen'&&AYA_AUDIO?` data-play="${cur}:${a}" data-rep="1"`:''}${k==='img'?` data-share="${cur}:${a}"`:''}${(k==='tj'&&tjOn())||(k==='mark'&&m)?' class="on"':''}><span class="ic">${amI(k)}</span><span class="aml">${lbl[k]||t}</span></button>`).join('')}</div>${(()=>{const ns=amNames(cur,a);return ns.length?`<div class="amasma"><small>✨ أسماء الله في آخر الآية</small>${ns.map(([i,n])=>`<button data-asopen="${i}">${esc(n)}</button>`).join('')}</div>`:''})()}
  <div class="aminfo">${[['sura','السورة',Q[cur-1].name],['juz','الجزء',ar(juzOfPage(pg))],['hizb','الحزب',ar(Math.floor(hq/4)+1),hq%4?['','ربع','نصف','ثلاثة أرباع'][hq%4]:''],['aya','الآية',ar(a)+' / '+ar(Q[cur-1].v.length)],['page','الصفحة',ar(pg)],['type','النزول',Q[cur-1].type||'—']].map(([k,l,v,x])=>`<div><small>${amI(k)}<span>${l}</span></small><b>${esc(String(v))}</b>${x?`<em class="amfr">${x}</em>`:''}</div>`).join('')}</div>`;
  $('#amenu').hidden=false}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-asopen]');if(!b)return;amClose(true);window.asOpenN&&asOpenN(+b.dataset.asopen)});
 function amClose(keep){$('#amenu').hidden=true;if(!keep){document.querySelectorAll('#rtext .sel').forEach(x=>x.classList.remove('sel'))}}
 $('#amenu').addEventListener('click',async e=>{if(e.target===e.currentTarget){amClose();return}const b=e.target.closest('[data-am]');if(!b)return;const k=b.dataset.am,a=selA,s=cur;if(!a)return;const v=Q[s-1].v[a-1],ref=`[${Q[s-1].name}: ${a}]`,lb=b.querySelector('.aml'),say=t=>{if(lb)lb.textContent=t};
  switch(k){case 'x':amClose();break;
@@ -2745,7 +2751,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tpgo]');if
   <div class="igbar"><span style="width:${Math.round(c/N.length*100)}%;background:#c99a3b"></span></div><small class="note">عرفت ${ar(c)} من ${ar(N.length)} اسم</small>
   <div class="asgrid ${open_?'':'clip'}">${N.map((x,i)=>`<button data-as="${i}" class="${dn[i]?'dn':''}">${esc(x.n)}</button>`).join('')}</div>
   <button class="asmore" data-asmore>${open_?'أقل ▴':'كل الأسماء ('+ar(N.length)+') ▾'}</button>
-  <div class="asbtns"><button data-asweak>🌙 أنت الضعيف… وهو الكامل</button><button data-asfd>💛 فضل الثناء والذكر</button>${IS_NATIVE?`<button data-asnot class="${store.get('asnotif',false)?'on':''}">${store.get('asnotif',false)?'🔔 تذكير اسم اليوم شغّال':'🔔 فكّرني باسم اليوم كل صبح'}</button>`:''}</div>`}
+  <div class="asbtns"><button data-asdua>🤲 دعا بيها الأنبياء</button><button data-asweak>🌙 أنت الضعيف… وهو الكامل</button><button data-asfd>💛 فضل الثناء والذكر</button>${IS_NATIVE?`<button data-asnot class="${store.get('asnotif',false)?'on':''}">${store.get('asnotif',false)?'🔔 تذكير اسم اليوم شغّال':'🔔 فكّرني باسم اليوم كل صبح'}</button>`:''}</div>`}
  const MIS=[['🤲','ادعُ ربنا بيه'],['📖','اقرا آيته ومعناه'],['📤','شارك الاسم']];
  function misHtml(t){const d=store.get('asmis',{})[dayKey()]||[0,0,0],k=misStreak();
   return `<div class="asmis"><p class="asmh">🎯 مهمة النهارده مع اسم «${esc(t.n)}»</p>${MIS.map(([i,l],j)=>`<button data-asmis="${j}" class="${d[j]?'on':''}"><span>${d[j]?'✓':i}</span>${l}</button>`).join('')}
@@ -2757,7 +2763,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tpgo]');if
   ${W.map(w=>`<div class="dws asweak"><p class="dwl">🌙 ${esc(w.t)}</p><p class="aswl">${esc(w.lw)}</p>${vv(w.w)}<p class="aswp">${esc(w.lp)}</p>${w.p?vv(w.p):''}
    <div class="asbtns" style="margin-top:6px"><button class="chip" data-share="${(w.p||w.w).join(':')}">🖼 صورة للمشاركة</button>${w.i!=null?`<button class="chip" data-as="${w.i}">✨ اسم «${esc(AS.names[w.i].n)}»</button>`:''}</div></div>`).join('')}`;
   $('#dwov').hidden=false;const bx=$('#dwov .dwbox');if(bx)bx.scrollTop=0}
- window.asP2=asP;window.asDayIdxOf=d=>Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)%AS.names.length;
+ function openD(){const NM=AS.names.map(x=>x.n.replace(/[\u064B-\u065F\u0670]/g,''));
+  $('#dwbody').innerHTML=`<div class="dwhd"><i>🤲</i><h3>دعا بيها الأنبياء</h3></div><p class="note" style="text-align:center">كل نبي دعا ربنا بالاسم اللي يناسب حاله. كل الأدعية دي من القرآن.</p>
+  ${AS.duas.map(d=>{const [s,a]=d.v;return `<div class="dws asdua"><p class="dwl">🌿 ${esc(d.p)}</p><p class="aswl">${esc(d.s)}</p><div class="dwv">﴿${esc(Q[s-1].v[a-1])} ${vN(a)}﴾</div><small>سورة ${esc(Q[s-1].name)}</small>
+   <p class="aswp">الاسم: ${esc(d.n)}</p><p>${esc(d.l)}</p><div class="asbtns" style="margin-top:6px">${AYA_AUDIO?`<button class="chip" data-play="${s}:${a}" data-rec="Alafasy_128kbps" data-lbl="🔊 اسمع">🔊 اسمع</button>`:''}<button class="chip" data-share="${s}:${a}">🖼 صورة للمشاركة</button></div></div>`}).join('')}`;
+  $('#dwov').hidden=false;const bx=$('#dwov .dwbox');if(bx)bx.scrollTop=0}
+ window.asP2=asP;window.asOpenN=i=>Promise.all([asP(),qP]).then(()=>openN(i));asP().then(d=>{const st=t=>t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08F0-\u08FF]/g,'').replace(/[ٱإأآ]/g,'ا');
+  window.ASN=d.names.map((x,i)=>[st(x.n).replace(/^ال/,''),i,x.n]).filter(([k])=>k&&!k.includes(' ')&&!['الله','لله','رب'].includes(k)&&k.length>2);window.asSt=st}).catch(()=>{});window.asDayIdxOf=d=>Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)%AS.names.length;
  function openN(i){const x=AS.names[i],dn=store.get('asdone',{}),last=i===AS.names.length-1;
   if(i===dayIdx())misSet(1);const src=x.v?`<div class="dws dwsn"><p class="dwl">📖 في القرآن</p><div class="dwv">﴿${esc(Q[x.v[0]-1].v[x.v[1]-1])} ${vN(x.v[1])}﴾</div><small>سورة ${esc(Q[x.v[0]-1].name)}</small><button class="chip" data-share="${x.v[0]}:${x.v[1]}" data-asshare="${i}">🖼 صورة للمشاركة</button></div>`
    :`<div class="dws"><p class="dwl">💌 في السنة</p><p>${esc(x.h)}</p></div>`;
@@ -2769,11 +2781,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tpgo]');if
    <div class="igft"><button data-asd="${i}" class="${dn[i]?'on':''}">${dn[i]?'✓ عرفته':'عرفته'}</button>${last?'':`<button class="nx" data-as="${i+1}">الاسم الجاي ‹</button>`}</div>`;
   $('#dwov').hidden=false;const bx=$('#dwov .dwbox');if(bx)bx.scrollTop=0}
  function openF(){$('#dwbody').innerHTML=`<div class="dwhd"><i>💛</i><h3>فضل الثناء على الله وذكره</h3></div><div class="dws bkop"><p>${esc(AS.intro)}</p></div>
-  <div class="dws asfd">${AS.fadl.map(([t,s])=>`<div class="snsay"><p class="snq">${esc(t)}</p><div class="snsrc"><small>رواه ${esc(s)}</small></div></div>`).join('')}</div><p class="note">${esc(AS.note)}</p>`;$('#dwov').hidden=false;const bx=$('#dwov .dwbox');if(bx)bx.scrollTop=0}
+  <div class="dws asfd">${AS.fadl.map(([t,s])=>`<div class="snsay"><p class="snq">${esc(t)}</p><div class="snsrc"><small>رواه ${esc(s)}</small></div></div>`).join('')}</div>${(AS.aqwal||[]).length?`<div class="dws"><p class="dwl">📚 من كلام العلماء</p>${AS.aqwal.map(([t,s])=>`<div class="snsay"><p class="snq">${esc(t)}</p><div class="snsrc"><small>${esc(s)}</small></div></div>`).join('')}</div>`:''}<p class="note">${esc(AS.note)}</p>`;$('#dwov').hidden=false;const bx=$('#dwov .dwbox');if(bx)bx.scrollTop=0}
  Promise.all([asP(),qP]).then(drawCard).catch(()=>{});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(b){Promise.all([asP(),qP]).then(()=>openN(+b.dataset.as));return}
   if(e.target.closest('[data-asmore]')){open_=!open_;drawCard();return}
   if(e.target.closest('[data-asfd]')){asP().then(openF);return}
+  if(e.target.closest('[data-asdua]')){Promise.all([asP(),qP]).then(openD);return}
   if(e.target.closest('[data-asweak]')){Promise.all([asP(),qP]).then(openW);return}
   const ms=e.target.closest('[data-asmis]');if(ms){const j=+ms.dataset.asmis;Promise.all([asP(),qP]).then(()=>{const t=dayIdx();if(j===0){misSet(0);toast('﴿وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا﴾ 🤲')}else if(j===1){openN(t)}else{const x=AS.names[t];misSet(2);if(x.v){const b=document.createElement('button');b.dataset.share=x.v.join(':');b.hidden=true;document.body.appendChild(b);b.click();b.remove()}else{const txt=`✨ اسم النهارده: ${x.n}\n${x.m}\n\n${x.h||''}\n— من تطبيق نعيش بالآية`;if(navigator.share)navigator.share({text:txt}).catch(()=>{});else copyW(txt).then(()=>toast('اتنسخ ✓')).catch(()=>{})}}});return}
   if(e.target.closest('[data-asshare]')){const i=+e.target.closest('[data-asshare]').dataset.asshare;if(i===dayIdx())misSet(2)}
@@ -2810,7 +2823,7 @@ function pgRun(from){if(!pgOn)return;let l=pageVerses(curPage);if(from){const i=
  ayEnd=()=>{if(!pgOn)return;if(curPage<604){renderPage(curPage+1);setTimeout(()=>pgRun(),400)}else{pgStop(true);resetPlay()}};playAyahs(l)}
 function pgToggle(){if(pgOn){pgStop();return}if(!AYA_AUDIO){toast('تشغيل الصفحة بيشتغل في تطبيق الأندرويد.');return}
  if(ayAudio&&!ayAudio.paused){ayAudio.pause();ayQueue=[];resetPlay()}pgOn=true;pgUi();pgRun(selA?[cur,selA]:null);toast('🎧 '+ayRecName()+': الصفحة كاملة، وهتقلب لوحدها')}
-document.addEventListener('click',e=>{if(e.target.closest('#pgfab,#pgplay')){e.preventDefault();pgToggle()}});
+document.addEventListener('click',e=>{if(e.target.closest('#pgfab,#pgplay')){e.preventDefault();pgToggle()}if(e.target.closest('#sinfob')){e.preventDefault();sCard(cur)}});
 {const bk=$('#back');if(bk)bk.addEventListener('click',()=>pgStop())}
 const WSEG={};let wAud=null,wT=0;
 async function wordPlay(s,a,wi){if(!AYA_AUDIO){toast('صوت الكلمة بيشتغل في تطبيق الأندرويد.');return}const k=s+':'+a;
