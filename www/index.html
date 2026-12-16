@@ -1188,7 +1188,7 @@ nav.tabs a.on{color:var(--gold);font-weight:700}
 <h3>٥. خدمات خارجية بتتفتح لما تطلبها</h3>
 <p>لما تشغّل التلاوة أو تختار قارئ، التطبيق بيحمّل الصوت من مواقع التلاوات العامة (mp3quran.net وeveryayah.com)، ولما تطلب ترجمة لآية بيتصل بـ api.alquran.cloud. وخط «المصحف المجوّد» من إنتاج مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة. ولما تدوس على فيديو أو جروب، بيتفتح يوتيوب أو واتساب أو Google Drive في تطبيقاتهم، وبتنطبق سياسات خصوصيتهم. المواقع دي ممكن تشوف عنوان الـ IP زي أي موقع بتفتحه، والتطبيق مش بيبعت لها أي بيانات شخصية.</p>
 <h3>٦. الإعلانات</h3>
-<p>تطبيق الأندرويد بيعرض شريط إعلانات صغير تحت من Google AdMob. جوجل ممكن تستخدم معرّف الإعلانات بتاع جهازك وبيانات تقنية عامة (زي نوع الجهاز واللغة) علشان تعرض الإعلانات وتقيسها، حسب <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">سياسة جوجل للإعلانات</a>. تقدر تقفل الإعلانات المخصّصة أو تعيد ضبط معرّف الإعلانات من إعدادات جوجل في موبايلك. احنا نفسنا مش بنجمع ولا بنبيع أي بيانات، وكل محتواك (اليوميات والعلامات والإعدادات) بيفضل على جهازك. نسخة الويب ما فيهاش إعلانات.</p>
+<p>التطبيق مجاني بالكامل ومن غير أي إعلانات، ولا بيستخدم معرّف الإعلانات بتاع جهازك.</p>
 <h3>٧. الأطفال</h3>
 <p>التطبيق مناسب لكل الأعمار، ومش بيجمع بيانات من أي حد، كبير أو صغير.</p>
 <h3>٨. التواصل</h3>
@@ -1204,7 +1204,7 @@ nav.tabs a.on{color:var(--gold);font-weight:700}
 <h3>3. Location</h3><p>If you allow it, location is used on your device only to calculate prayer times and the qibla direction. It is not stored or shared. You can decline and pick your city manually.</p>
 <h3>4. Notifications</h3><p>Notification permission is used for adhkar, prayer and daily-verse reminders, scheduled locally on your device.</p>
 <h3>5. External services you open</h3><p>When you play a recitation, audio is streamed from public recitation sites (mp3quran.net, everyayah.com); verse translations are fetched from api.alquran.cloud. The Tajweed Mushaf font is produced by the King Fahd Glorious Qur'an Printing Complex, Madinah. Videos, groups and documents open in YouTube, WhatsApp or Google Drive under their own privacy policies. Like any website, these services can see your IP address; the app sends them no personal data.</p>
-<h3>6. Ads</h3><p>The Android app shows a small banner ad at the bottom from Google AdMob. Google may use your device’s advertising ID and general technical data (such as device type and language) to serve and measure ads, under <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Google’s advertising policy</a>. You can opt out of personalised ads or reset your advertising ID in your phone’s Google settings. We ourselves collect and sell no data, and all your content (journal, bookmarks, settings) stays on your device. The web version has no ads.</p>
+<h3>6. Ads</h3><p>The app is completely free and shows no ads, and it does not use your device’s advertising ID.</p>
 <h3>7. Children</h3><p>The app is suitable for all ages and collects no data from anyone.</p>
 <h3>8. Contact</h3><p>Questions about privacy: <a href="mailto:naeeshbilaya@gmail.com">naeeshbilaya@gmail.com</a></p>
 </div>
@@ -3034,15 +3034,6 @@ const actBtns=(list)=>`<div class="acts">${AYA_AUDIO?`<button class="chip" data-
 
 /* ---------- 1) اسمع ردّك: تلاوة آية بآية (في تطبيق الأندرويد) ---------- */
 const AYA_AUDIO=IS_NATIVE;
-/* ---------- شريط إعلانات AdMob (في تطبيق الأندرويد بس) ---------- */
-(async()=>{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob;if(!IS_NATIVE||!A)return;const C=window.HALY_CONFIG||{};if(C.ads===false)return;
- const id=C.adBannerId||'ca-app-pub-3940256099942544/6300978111',test=!C.adBannerId;
- try{await A.initialize({initializeForTesting:test});
-  try{const ci=await A.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED')await A.showConsentForm()}catch(e){}
-  const r=document.documentElement.style;A.addListener('bannerAdSizeChanged',z=>{const h=Math.round(z&&z.height||0);if(h>0)r.setProperty('--adh',h+'px')});A.addListener('bannerAdFailedToLoad',()=>r.setProperty('--adh','0px'));
-  await A.showBanner({adId:id,adSize:'BANNER',position:'BOTTOM_CENTER',margin:0,isTesting:test});
- }catch(e){}})();
-
 const AYREC=[["Alafasy_128kbps", "مشاري العفاسي"], ["Husary_128kbps", "محمود خليل الحصري"], ["Husary_Muallim_128kbps", "الحصري (المعلّم)"], ["Minshawy_Murattal_128kbps", "محمد صديق المنشاوي"], ["Minshawy_Mujawwad_192kbps", "المنشاوي (مجوّد)"], ["Abdul_Basit_Murattal_192kbps", "عبد الباسط عبد الصمد"], ["Abdul_Basit_Mujawwad_128kbps", "عبد الباسط (مجوّد)"], ["Mohammad_al_Tablaway_128kbps", "محمد الطبلاوي"], ["Mustafa_Ismail_48kbps", "مصطفى إسماعيل"], ["Mahmoud_Ali_Al_Banna_32kbps", "محمود علي البنا"], ["Abdurrahmaan_As-Sudais_192kbps", "عبد الرحمن السديس"], ["Saood_ash-Shuraym_128kbps", "سعود الشريم"], ["MaherAlMuaiqly128kbps", "ماهر المعيقلي"], ["Yasser_Ad-Dussary_128kbps", "ياسر الدوسري"], ["Abdullaah_3awwaad_Al-Juhaynee_128kbps", "عبد الله الجهني"], ["Khaalid_Abdullaah_al-Qahtaanee_192kbps", "خالد القحطاني"], ["Hudhaify_128kbps", "علي الحذيفي"], ["Muhammad_Ayyoub_128kbps", "محمد أيوب"], ["Ghamadi_40kbps", "سعد الغامدي"], ["Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net", "أحمد العجمي"], ["Nasser_Alqatami_128kbps", "ناصر القطامي"], ["Fares_Abbad_64kbps", "فارس عباد"], ["Muhammad_Jibreel_128kbps", "محمد جبريل"], ["Abu_Bakr_Ash-Shaatree_128kbps", "أبو بكر الشاطري"], ["Hani_Rifai_192kbps", "هاني الرفاعي"], ["Abdullah_Basfar_192kbps", "عبد الله بصفر"], ["Ali_Jaber_64kbps", "علي جابر"], ["Salaah_AbdulRahman_Bukhatir_128kbps", "صلاح بو خاطر"], ["Muhsin_Al_Qasim_192kbps", "محسن القاسم"], ["Ibrahim_Akhdar_32kbps", "إبراهيم الأخضر"]];
 let ayAudio=null,ayQueue=[],ayRecO=null,ayEnd=null,ayAll=[],ayPos=-1;
 const ayRecName=()=>{const r=AYREC.find(x=>x[0]===store.get('ayrec','Alafasy_128kbps'));return r?r[1]:'مشاري العفاسي'};
