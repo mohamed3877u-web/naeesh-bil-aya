@@ -1026,7 +1026,7 @@ nav.tabs a.on{color:var(--gold);font-weight:700}
   <div id="mread" class="hidden reader">
     <div class="player">
       <div class="row" style="justify-content:space-between">
-        <button class="btn ghost" id="back">رجوع للسور</button><button class="chip" id="toolsbtn">⚙️ التلاوة والأدوات</button><button class="chip" id="pgplay">▶ اسمع الصفحة كاملة</button><button class="chip" id="sinfob">🎯 مقاصد السورة</button>
+        <button class="btn ghost" id="back">رجوع للسور</button><button class="chip" id="toolsbtn">⚙️ التلاوة والأدوات</button><button class="chip" id="pgplay">▶ اسمع الصفحة كاملة</button><button class="chip" id="fatb" hidden>🤲 الفاتحة وانت بتصلي</button><button class="chip" id="sinfob">🎯 مقاصد السورة</button>
         <b id="rname"></b>
       </div>
       <div class="row rtool" style="margin-top:8px;gap:8px"><button class="btn ghost" id="recpick" style="flex:1;text-align:start;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">🎧 <span id="recname">اختار القارئ</span> ▾</button><select id="reciter" aria-label="قارئ السورة" style="display:none"><option value="">بنحمّل القرّاء…</option></select><select id="ayrec" aria-label="قارئ الآيات" style="flex:1"></select></div><div id="audbox" class="rtool" style="margin-top:8px"></div>
@@ -1345,7 +1345,7 @@ async function renderAnswer(r){
   if(r.ex)h+=`<div class="card tpx ex"><p class="dwl">🌿 مثال من حياتنا</p><p style="margin:0">${esc(r.ex)}</p></div>`;
   if(r.dua)h+=`<div class="card tpx dua"><p class="dwl">🤲 ادعي</p><p style="margin:0">${esc(r.dua)}</p></div>`;
   const steps=Array.isArray(r.steps)?r.steps:[];
-  if(steps.length)h+=`<h2>إزاي تعيش بالقرآن في الموقف ده</h2><div class="card"><ol class="steps">${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`;
+  if(steps.length)h+=`<h2>إزاي تعيش بالقرآن في الموقف ده</h2><div class="card"><ol class="steps">${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${steps.some(s=>s.includes('الفاتحة'))?'<button class="btn ghost" data-fatiha>🤲 الفاتحة وانت بتصلي: ربنا بيرد عليك في كل آية</button>':''}</div>`;
   if(!h)h='<div class="card">ملقيناش رد مناسب، جرّب تكتب مشكلتك بتفاصيل أكتر.</div>';
   if(Array.isArray(r.alts)&&r.alts.length)h+=`<p class="note" style="margin:12px 0 4px">مواضيع قريبة من حالك:</p><div class="tpalts">${r.alts.map(k=>`<button class="chip" data-tpk="${esc(k)}">${esc(k)}</button>`).join('')}</div>`;
   h+='<p class="note">راجع أي آية في المصحف من قسم «المصحف». ولو المسألة محتاجة حكم شرعي، اسأل دار الإفتاء.</p>';
@@ -2870,6 +2870,19 @@ function apBind(){if(!ayAudio||ayAudio.dataset.ap)return;ayAudio.dataset.ap=1;['
 {
  const r=$('#aprange');if(r){r.addEventListener('pointerdown',()=>r.dataset.drag=1);r.addEventListener('change',()=>{delete r.dataset.drag;if(ayAudio)ayAudio.currentTime=+r.value})}}
 
+
+/* ---------- الفاتحة وانت بتصلي ---------- */
+{const FT=[[1,2,'«حمدني عبدي»','الحمد ثناء على ربنا بصفات كماله ونعمه كلها، مش بس على حاجة وصلتلك.'],
+ [1,3,'«أثنى عليّ عبدي»','الرحمن الرحيم: افتكر رحمته بيك، فيتحرك في قلبك الحب والرجاء.'],
+ [1,4,'«مجّدني عبدي»','يوم القيامة الملك كله بيبان لربنا لوحده، وكل سلطان وجاه في الدنيا تحت ملكه دلوقتي كمان.'],
+ [1,5,'«هذا بيني وبين عبدي، ولعبدي ما سأل»','هنا بتعترف: مش هعبد غيرك، ومش هعتمد إلا عليك. واعتمد عليه حتى في الطاعة نفسها.'],
+ [1,6,'«هذا لعبدي، ولعبدي ما سأل»','أهم طلب في حياتك: الهداية. وبتطلبه كل ركعة لأنك محتاجه دايمًا.'],
+ [1,7,'«هذا لعبدي، ولعبدي ما سأل»','طريق اللي أنعم الله عليهم بيجمع العلم والعمل. وقال المفسرون: المغضوب عليهم عرفوا الحق ومعملوش بيه، والضالين عملوا من غير علم.']];
+ window.openFatiha=()=>{if(!Q)return;$('#dwbody').innerHTML=`<div class="dwhd"><i>🤲</i><h3>الفاتحة وانت بتصلي</h3></div><p class="note" style="text-align:center">قال الله تعالى: «قسمت الصلاة بيني وبين عبدي نصفين، ولعبدي ما سأل» (رواه مسلم). وانت بتقرا، ربنا بيرد عليك آية آية:</p>${FT.map(([s,a,r,m])=>`<div class="dws"><p class="lailt">${esc(Q[s-1].v[a-1])} <span class="num">۝${ar(a)}</span></p><p class="dwl">ربنا بيقول: ${r}</p><small>${esc(m)}</small></div>`).join('')}<p class="note" style="text-align:center">جرّب في الصلاة الجاية: اقرا على مهل، واسكت لحظة بعد كل آية وافتكر الرد.</p>`;
+  $('#dwov').hidden=false;const bx=$('#dwov .dwbox');if(bx)bx.scrollTop=0};
+ const fv=()=>{const b=$('#fatb');if(b)b.hidden=!(typeof cur!=='undefined'&&cur===1)};
+ document.addEventListener('click',e=>{if(e.target.closest('[data-fatiha],#fatb')){e.preventDefault();openFatiha();return}setTimeout(fv,400)});
+ addEventListener('hashchange',()=>setTimeout(fv,400));}
 /* ---------- سنن الجمعة + لا إله إلا الله في يومك ---------- */
 {const JM=[['📖','سورة الكهف','«من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين»','الحاكم والبيهقي، وصححه الألباني',[18]],
  ['🌅','السجدة والإنسان في فجر الجمعة','«كان النبي ﷺ يقرأ في الجمعة في صلاة الفجر: الم تنزيل السجدة، وهل أتى على الإنسان»','البخاري ومسلم',[32,76]],
