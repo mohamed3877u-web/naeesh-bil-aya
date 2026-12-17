@@ -759,6 +759,12 @@ body.ayp #pgfab{display:none!important}body.ayp.reading #rdfab{bottom:calc(var(-
 .amasma{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 4px 4px;padding:10px;border-radius:14px;background:rgba(201,154,59,.15)}
 .amasma small{width:100%;color:#f3e6c4;font-weight:700}.amasma button{border:1px solid #c99a3b;background:rgba(0,0,0,.2);color:#f6dc96;border-radius:20px;padding:6px 14px;font:inherit;font-size:16px;cursor:pointer}
 .asdua .aswl{margin:2px 0 6px;color:var(--muted)}.asdua .aswp{margin:10px 0 4px;font-weight:700;color:#9a6a12}
+
+.jumcard{border:1px solid rgba(201,154,59,.5);background:light-dark(#fffaf0,#211b10)}.jumh{display:block;margin-bottom:8px;font-size:16px}
+.jumi{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed light-dark(#ead6a8,#4a3a1e)}.jumi p{margin:2px 0;font-size:14px}.jumi small{color:var(--muted);font-size:12px}
+.jumc{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #c99a3b;background:light-dark(#fff,#1d180f);font-size:16px;cursor:pointer}.jumi.on .jumc{background:#2e8b57;color:#fff;border-color:#2e8b57}
+.lailbtn{display:flex;justify-content:space-between;align-items:center;width:100%;margin:0 0 10px;padding:12px 14px;border-radius:14px;border:1px solid rgba(201,154,59,.5);background:light-dark(#fffaf0,#211b10);color:inherit;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.lailt{font-family:var(--qf,inherit);font-size:18px;line-height:1.9;margin:4px 0}
 </style>
 <style>
 /*
@@ -941,6 +947,7 @@ nav.tabs a.on{color:var(--gold);font-weight:700}
 <!-- ===== حالي ===== -->
 <section class="view" id="v-hali">
   <div class="calm" id="calmhero"></div>
+  <div class="card jumcard" id="jumcard" hidden></div>
   <div class="card prcard" id="prcard" hidden><button class="prx" id="prx" aria-label="قفل">✕</button><b>🕌 خلّي التطبيق يفكّرك بالصلاة</b><p class="note" style="margin:4px 0 10px">إشعار في وقت كل صلاة، وتذكير قبلها بـ ١٠ دقايق علشان تتوضّا وتستعد.</p><button class="btn" id="prgo">فعّل تذكير الصلاة</button></div>
   <div id="lmscard"></div>
           <h2>حالي من القرآن</h2>
@@ -1099,6 +1106,7 @@ nav.tabs a.on{color:var(--gold);font-weight:700}
 
 <div id="dwov" class="dwov" hidden><div class="dwbox"><button class="dwx" id="dwx" aria-label="رجوع">✕</button><div id="dwbody"></div></div></div>
 <section class="view" id="v-azkar">
+  <button class="lailbtn" id="lailbtn">☝️ «لا إله إلا الله» في يومك <span>‹</span></button>
   <div class="azv1744" id="azv1744"><span>﴿وَإِن مِّن شَيْءٍ إِلَّا يُسَبِّحُ بِحَمْدِهِ وَلَٰكِن لَّا تَفْقَهُونَ تَسْبِيحَهُمْ﴾</span><small>سورة الإسراء ٤٤</small></div>
   <div class="sebha" id="sebha">
    <div class="sbtitle"><span>السبحة الإلكترونية</span></div>
@@ -2273,6 +2281,7 @@ async function scheduleAll(){const LN=P('LocalNotifications');if(!LN){$('#adhans
         if(ms>now)list.push({id:id++,title:nm==='الفجر'?'الصلاة خير من النوم 🌙':'حان الآن موعد صلاة '+nm,body:nm==='الفجر'?'دوس هنا علشان تصحّي جروب الواتس':'حيّ على الصلاة، حيّ على الفلاح',channelId:'adhan',schedule:{at:new Date(ms),allowWhileIdle:true},extra:{p:nm},smallIcon:'ic_stat_icon'});
         if(bef&&ms-bef*6e4>now)list.push({id:id++,title:`باقي ${bef} دقايق على ${nm}`,body:'جهّز نفسك للصلاة',channelId:'remind',schedule:{at:new Date(ms-bef*6e4),allowWhileIdle:true},smallIcon:'ic_stat_icon'})}}
     for(let d=0;d<10;d++){const day=new Date(now+d*864e5);day.setHours(8,0,0,0);if(day.getTime()>now){const L=LIVE[dayIdx(day)%LIVE.length];list.push({id:900+d,title:(LANG==='ar'?'🌿 عيش الآية النهارده':(trStr('🌿 عيش الآية النهارده')||'🌿')),body:(LANG==='ar'?L[2]:(trStr(L[2])||L[2])),channelId:'remind',schedule:{at:day,allowWhileIdle:true},smallIcon:'ic_stat_icon'})}}
+    if(store.get('jumnotif',true)){for(let d=0;d<28;d++){const day=new Date(now+d*864e5);if(day.getDay()!==5)continue;day.setHours(9,0,0,0);if(day.getTime()>now)list.push({id:980+d,title:'🕌 جمعة مباركة',body:'متنساش سورة الكهف، وأكثر من الصلاة على النبي ﷺ.',channelId:'remind',schedule:{at:day,allowWhileIdle:true},smallIcon:'ic_stat_icon'})}}
     if(store.get('asnotif',false)&&window.asP2){try{const A=await window.asP2();for(let d=0;d<10;d++){const day=new Date(now+d*864e5);day.setHours(8,30,0,0);if(day.getTime()>now){const x=A.names[window.asDayIdxOf(day)];list.push({id:960+d,title:'✨ اسم النهارده: '+x.n,body:x.m,channelId:'remind',schedule:{at:day,allowWhileIdle:true},smallIcon:'ic_stat_icon'})}}}catch(x){}}
     await LN.schedule({notifications:list});store.set('notif',true);store.set('schedAt',Date.now());
     $('#adhanst').textContent=`اتجدولت ${ar(list.length)} تنبيه لمدة ١٠ أيام. افتح التطبيق مرة كل كام يوم علشان تتجدد.`;$('#adhanon').textContent='حدّث التنبيهات';
@@ -2860,6 +2869,25 @@ function apBind(){if(!ayAudio||ayAudio.dataset.ap)return;ayAudio.dataset.ap=1;['
  ayAudio.addEventListener('timeupdate',()=>{const d=ayAudio.duration||0,t=ayAudio.currentTime||0;const r=$('#aprange');if(r&&!r.dataset.drag){r.max=d||1;r.value=t}$('#apcur').textContent=apFmt(t);$('#apdur').textContent=apFmt(d)})}
 {
  const r=$('#aprange');if(r){r.addEventListener('pointerdown',()=>r.dataset.drag=1);r.addEventListener('change',()=>{delete r.dataset.drag;if(ayAudio)ayAudio.currentTime=+r.value})}}
+
+/* ---------- سنن الجمعة + لا إله إلا الله في يومك ---------- */
+{const JM=[['📖','سورة الكهف','«من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين»','الحاكم والبيهقي، وصححه الألباني',[18]],
+ ['🌅','السجدة والإنسان في فجر الجمعة','«كان النبي ﷺ يقرأ في الجمعة في صلاة الفجر: الم تنزيل السجدة، وهل أتى على الإنسان»','البخاري ومسلم',[32,76]],
+ ['🤍','أكثر من الصلاة على النبي ﷺ','«أكثروا عليّ من الصلاة يوم الجمعة وليلة الجمعة»','البيهقي، وحسّنه الألباني',null],
+ ['🤲','ساعة الإجابة','«فيه ساعة لا يوافقها عبد مسلم وهو قائم يصلي، يسأل الله شيئًا، إلا أعطاه إياه»','البخاري ومسلم',null]];
+ const jm=()=>{const c=$('#jumcard');if(!c)return;if(new Date().getDay()!==5){c.hidden=true;return}const d=store.get('jum',{})[dayKey()]||[];
+  c.hidden=false;c.innerHTML=`<b class="jumh">🕌 جمعة مباركة: سنن النهارده</b>${JM.map(([i,t,h,src,ss],k)=>`<div class="jumi ${d.includes(k)?'on':''}"><button class="jumc" data-jum="${k}">${d.includes(k)?'✓':i}</button><div><b>${t}</b><p>${esc(h)}</p><small>${esc(src)}</small>${ss?`<div class="asbtns">${ss.map(n=>`<button class="chip" data-jumsura="${n}">📖 ${esc(Q?Q[n-1].name:'')}</button>`).join('')}</div>`:''}</div></div>`).join('')}`};
+ qP.then(jm);setTimeout(jm,800);
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-jum]');if(b){const m=store.get('jum',{}),k=dayKey();m[k]=m[k]||[];const i=+b.dataset.jum;if(!m[k].includes(i))m[k].push(i);const n={};Object.keys(m).sort().slice(-10).forEach(x=>n[x]=m[x]);store.set('jum',n);jm();return}
+  const sb=e.target.closest('[data-jumsura]');if(sb){location.hash='#mushaf';setTimeout(()=>openSura(+sb.dataset.jumsura),250);return}
+  if(e.target.closest('#lailbtn')){const L=[['بعد الوضوء','أشهد أن لا إله إلا الله وحده لا شريك له، وأشهد أن محمدًا عبده ورسوله','«إلا فُتحت له أبواب الجنة الثمانية، يدخل من أيها شاء» — مسلم'],
+   ['لما تسمع الأذان','وأنا أشهد أن لا إله إلا الله وحده لا شريك له، وأن محمدًا عبده ورسوله، رضيت بالله ربًا، وبمحمد رسولًا، وبالإسلام دينًا','«غُفر له ذنبه» — مسلم'],
+   ['بعد كل صلاة','لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، اللهم لا مانع لما أعطيت، ولا معطي لما منعت، ولا ينفع ذا الجد منك الجد','البخاري ومسلم'],
+   ['في يومك ١٠٠ مرة','لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير','«كانت له عدل عشر رقاب، وكُتبت له مائة حسنة، ومُحيت عنه مائة سيئة، وكانت له حرزًا من الشيطان يومه ذلك حتى يمسي» — البخاري ومسلم'],
+   ['لو صحيت بالليل','لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، الحمد لله، وسبحان الله، ولا إله إلا الله، والله أكبر، ولا حول ولا قوة إلا بالله','«ثم قال: اللهم اغفر لي، أو دعا، استُجيب له» — البخاري'],
+   ['وقت الكرب والضيق','لا إله إلا الله العظيم الحليم، لا إله إلا الله رب العرش العظيم، لا إله إلا الله رب السماوات ورب الأرض ورب العرش الكريم','كان النبي ﷺ يقوله عند الكرب — البخاري ومسلم']];
+   $('#dwbody').innerHTML=`<div class="dwhd"><i>☝️</i><h3>«لا إله إلا الله» في يومك</h3></div><p class="note" style="text-align:center">«أفضل الذكر: لا إله إلا الله» (الترمذي، وحسّنه الألباني). ودي أوقاتها في يومك من الأحاديث الصحيحة:</p>${L.map(([w,t,f])=>`<div class="dws"><p class="dwl">🕰 ${w}</p><p class="lailt">${esc(t)}</p><small>${esc(f)}</small></div>`).join('')}`;
+   $('#dwov').hidden=false;const bx=$('#dwov .dwbox');if(bx)bx.scrollTop=0}});}
 /* ---------- تبويبات اكتشف ---------- */
 {const M={hbcard:'heart',isgcard:'heart',qlbcard:'heart',igcard:'heart',progcard:'heart',dailycard:'tdb',asmacard:'tdb',nmcard:'tdb',fdcard:'tdb',jrcard:'tdb',rdcamp:'tdb',dinwork:'life',sncard:'life',tdcard:'life',vidcard:'watch'};
  const V=$('#v-discover');[...V.children].forEach(c=>{if(M[c.id])c.dataset.dt=M[c.id];else if(c.querySelector('.dgrid'))c.dataset.dt='tools'});
