@@ -765,6 +765,11 @@ body.ayp #pgfab{display:none!important}body.ayp.reading #rdfab{bottom:calc(var(-
 .jumc{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid #c99a3b;background:light-dark(#fff,#1d180f);font-size:16px;cursor:pointer}.jumi.on .jumc{background:#2e8b57;color:#fff;border-color:#2e8b57}
 .lailbtn{display:flex;justify-content:space-between;align-items:center;width:100%;margin:0 0 10px;padding:12px 14px;border-radius:14px;border:1px solid rgba(201,154,59,.5);background:light-dark(#fffaf0,#211b10);color:inherit;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
 .lailt{font-family:var(--qf,inherit);font-size:18px;line-height:1.9;margin:4px 0}
+
+#dwbody .dws small{font-size:15.5px;line-height:1.95}#dwbody .dws .dwl{font-size:17px}#dwbody .lailt{font-size:22px}
+.tfxb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.tfxb .chip.on{background:#c99a3b;color:#fff;border-color:#c99a3b}
+.tfxout{margin-top:8px;padding:12px;border-radius:12px;background:light-dark(#fff7e6,#14202f);border:1px solid rgba(201,154,59,.35);font-size:16px;line-height:2}.tfxout b{display:block;color:#c99a3b;margin-bottom:4px}.tfxout b small{font-weight:400;color:var(--muted);font-size:13px}
+.jrnav{display:flex;gap:8px;justify-content:space-between;margin:10px 0 0}.jrnav .btn{flex:1}.jrnav .btn[disabled]{opacity:.35;pointer-events:none}
 </style>
 <style>
 /*
@@ -2576,22 +2581,24 @@ $('#quick').innerHTML=TOPICS.map(t=>`<button class="chip" data-tpk="${esc(t.k)}"
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tpk]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.tpk;$('#prob').value=k;$('#crisis').classList.add('hidden');qP.then(()=>renderAnswer(tpAnswer(k)||{}))},true);
 
 /* ---------- رحلات تدبّر + تحدي «عِش الآية» ---------- */
-{const JS_=()=>store.get('jr',{}),jSave=v=>store.set('jr',v);
+{const JS_=()=>store.get('jr',{}),jSave=v=>store.set('jr',v);let jv=null;
  function jrToday(){const j=JS_();if(!j.id)return null;const J=JOURNEYS.find(x=>x.id===j.id);if(!J)return null;const done=j.done||[];let d=done.length;if(d>=J.days.length)return {J,d:J.days.length,fin:true,j};
   const lastDay=j.last||'';return {J,d,j,locked:lastDay===dayKey()&&d>0&&!j.today}}
  function jrDraw(){const el=$('#jrcard');if(!el)return;const t=jrToday();
   if(!t){el.innerHTML=`<div class="jrh"><span>🧭</span><div><b>رحلات تدبّر ٧ أيام</b><small>كل يوم آية، وتدبّر قصير، وفعل تعيش بيه الآية النهارده</small></div></div><div class="jrlist">${JOURNEYS.map(J=>`<button data-jrs="${J.id}"><i>${J.i}</i><span>${esc(J.t)}</span><small>${esc(J.d)}</small></button>`).join('')}</div>`;return}
   const {J,d,j}=t;const dots=J.days.map((_,k)=>`<i class="${k<(j.done||[]).length?'on':k===d?'now':''}"></i>`).join('');
   if(t.fin){el.innerHTML=`<div class="jrh"><span>${J.i}</span><div><b>${esc(J.t)}</b><small>خلّصت الرحلة كلها، ما شاء الله! 🎉</small></div></div><div class="jrdots">${dots}</div><div class="jrbtns"><button class="btn" data-jrx="1">ابدأ رحلة جديدة</button></div>`;return}
-  const D=J.days[d],doneToday=(j.done||[]).includes(dayKey()+':'+d);
+  const vi=jv===null?d:Math.max(0,Math.min(J.days.length-1,jv)),D=J.days[vi];
   qP.then(()=>{const[s,a]=D.v;
-   el.innerHTML=`<div class="jrh"><span>${J.i}</span><div><b>${esc(J.t)}</b><small><span>اليوم</span> <bdi>${ar(d+1)} / ${ar(J.days.length)}</bdi></small></div></div><div class="jrdots">${dots}</div>
+   el.innerHTML=`<div class="jrh"><span>${J.i}</span><div><b>${esc(J.t)}</b><small><span>اليوم</span> <bdi>${ar(vi+1)} / ${ar(J.days.length)}</bdi>${vi!==d?` <span class="note">(إنت في اليوم ${ar(d+1)})</span>`:''}</small></div></div><div class="jrdots">${dots}</div>
    <div class="jrday"><b>${esc(D.t)}</b><div class="ayah">${tjOn()?qOut(tjV(s,a)):esc(Q[s-1].v[a-1])} ${vN(a)}</div><div class="ref">سورة ${esc(Q[s-1].name)} · آية ${ar(a)}</div>
-   <p>${esc(D.tad)}</p><div class="jract"><b>🌿 عِش الآية النهارده:</b> <span>${esc(D.act)}</span></div></div>
-   <div class="jrbtns">${t.locked?`<span class="note">رجعلك بكرة لليوم الجاي إن شاء الله 🌙</span>`:`<button class="btn" data-jrd="1">✓ عشت الآية النهارده</button>`}<button class="btn ghost" data-share="${s}:${a}">🖼 شارك الآية</button><button class="chip" data-jrx="1">تغيير الرحلة</button></div>`})}
+   <p>${esc(D.tad)}</p>${tfxBtns(s,a)}<div class="jract"><b>🌿 عِش الآية النهارده:</b> <span>${esc(D.act)}</span></div></div>
+   <div class="jrnav"><button class="btn ghost" data-jrv="-1" ${vi<=0?'disabled':''}>› اليوم اللي فات</button><button class="btn ghost" data-jrv="1" ${vi>=J.days.length-1?'disabled':''}>اليوم اللي بعده ‹</button></div>
+   <div class="jrbtns">${vi!==d?`<button class="btn" data-jrv="0">↩ ارجع لليوم ${ar(d+1)}</button>`:t.locked?`<span class="note">رجعلك بكرة لليوم الجاي إن شاء الله 🌙</span>`:`<button class="btn" data-jrd="1">✓ عشت الآية النهارده</button>`}<button class="btn ghost" data-share="${s}:${a}">🖼 شارك الآية</button><button class="chip" data-jrx="1">تغيير الرحلة</button></div>`})}
  document.addEventListener('click',e=>{const st=e.target.closest('[data-jrs]');if(st){jSave({id:st.dataset.jrs,done:[],start:dayKey()});jrDraw();jrHome();return}
   if(e.target.closest('[data-jrd]')){const j=JS_();j.done=(j.done||[]).concat([dayKey()]);j.last=dayKey();jSave(j);jrDraw();jrHome();try{navigator.vibrate&&navigator.vibrate([20,40,20])}catch(x){}return}
-  if(e.target.closest('[data-jrx]')){jSave({});jrDraw();jrHome()}});
+  if(e.target.closest('[data-jrx]')){jSave({});jv=null;jrDraw();jrHome();return}
+  const nv=e.target.closest('[data-jrv]');if(nv){const t=jrToday();if(!t||t.fin)return;const k=+nv.dataset.jrv;jv=k===0?null:(jv===null?t.d:jv)+k;if(jv===t.d)jv=null;jrDraw();setTimeout(()=>$('#jrcard').scrollIntoView({block:'start',behavior:'smooth'}),60)}});
  function jrHome(){const el=$('#sntoday');if(!el)return;const t=jrToday();if(!t||t.fin)return;const D=t.J.days[t.d];
   el.dataset.id='';el.dataset.jr='1';el.innerHTML=`<i>${t.J.i}</i><div><b><span>عِش الآية النهارده:</span> <span>${esc(D.t)}</span></b><small>${esc(D.act)}</small></div><span class="go">${t.locked?'✓':'‹'}</span>`;el.hidden=false}
  document.addEventListener('click',e=>{const h=e.target.closest('#sntoday');if(h&&h.dataset.jr){location.hash='#discover';setTimeout(()=>$('#jrcard').scrollIntoView({behavior:'smooth',block:'center'}),250)}});
@@ -2889,13 +2896,22 @@ function apBind(){if(!ayAudio||ayAudio.dataset.ap)return;ayAudio.dataset.ap=1;['
  qP.then(hm);setTimeout(hm,900);
  document.addEventListener('click',e=>{const b=e.target.closest('[data-hrmx]');if(b){store.set('hrmx',b.dataset.hrmx);hm()}});}
 
+
+/* ---------- تفسير السعدي/ابن كثير داخل الكروت ---------- */
+window.tfxBtns=(s,a)=>`<div class="tfxb"><button class="chip" data-tfx="saadi:${s}:${a}">📘 تفسير السعدي</button><button class="chip" data-tfx="ibnkathir:${s}:${a}">📗 تفسير ابن كثير</button></div><div class="tfxout" hidden></div>`;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-tfx]');if(!b)return;e.preventDefault();const[book,s,a]=b.dataset.tfx.split(':'),box=b.parentElement.nextElementSibling;if(!box)return;
+ if(!box.hidden&&box.dataset.k===b.dataset.tfx){box.hidden=true;b.classList.remove('on');return}
+ b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));box.hidden=false;box.dataset.k=b.dataset.tfx;box.innerHTML='<span class="spin"></span>';
+ try{const arr=await getT(book,+s);let i=+a-1,t=arr[i]||'';while(!t.trim()&&i>0){i--;t=arr[i]||''}
+  box.innerHTML=`<b>${book==='saadi'?'تفسير السعدي':'تفسير ابن كثير'}${i+1!==+a?` <small>(تفسير الآيات من ${ar(i+1)})</small>`:''}</b><div class="tfxt">${esc(t).replace(/\n/g,'<br>')}</div>`}
+ catch(x){box.innerHTML='<span class="note">مقدرناش نحمّل التفسير دلوقتي.</span>'}});
 /* ---------- حصنك اليومي: الإخلاص والمعوذتين ---------- */
 {const MW=[[112,'سورة الإخلاص','«تعدل ثلث القرآن» (البخاري)',['﴿أحد﴾: واحد، مفيش حد زيه.','﴿الصمد﴾: اللي كل الخلق محتاجينه وبيقصدوه في حاجاتهم، وهو مش محتاج حد.','مخلّفش ولا اتخلّف؛ مفيش حاجة تنقص من كماله.','مفيش حد يساويه أو يشبهه.']],
  [113,'سورة الفلق','استعاذة من الشر اللي برّاك',['﴿الفلق﴾: الصبح اللي بيشق الضلمة. اللي بيطلّع النور من الليل، يقدر يطلّعك من أي ضيق.','من شر كل المخلوقات.','﴿غاسق إذا وقب﴾: الليل لما يدخل بضلمته، واللي بينتشر فيه من أذى.','﴿النفاثات في العقد﴾: السواحر اللي بينفخوا في العقد. وحتى السحر ما بيضرّش إلا بإذن الله.','الحاسد لما يحسد.']],
  [114,'سورة الناس','استعاذة من الشر اللي جوّاك: الوسوسة',['بتستعيذ بـ﴿رب الناس﴾: اللي بيربّيهم ويرعاهم…','…و﴿ملك الناس﴾: اللي في إيده أمرهم كلهم…','…و﴿إله الناس﴾: اللي بيعبدوه. ٣ صفات عشان شر واحد، لأن الوسوسة خطيرة.','﴿الخناس﴾: بيوسوس، وأول ما تذكر ربنا بيستخبى ويتأخر.','بيوسوس في الصدور، وانت تقدر ترفضه.','الوسوسة بتيجي من شياطين الجن، ومن ناس كمان بتزيّن الغلط.']]];
  window.openMW=()=>{if(!Q)return;$('#dwbody').innerHTML=`<div class="dwhd"><i>🛡️</i><h3>حصنك اليومي</h3></div><p class="note" style="text-align:center">قال النبي ﷺ عن الفلق والناس: «ما تعوّذ متعوّذ بمثلهما» (أبو داود والنسائي، وصححه الألباني).</p>
   <div class="dws"><p class="dwl">🕰 إمتى تقراهم؟</p><small>• <b>الصبح والمسا ٣ مرات:</b> «تكفيك من كل شيء» (أبو داود والترمذي، وحسّنه الألباني).<br>• <b>قبل النوم:</b> النبي ﷺ كان يجمع كفّيه وينفث فيهم ويقراهم، ويمسح بيهم جسمه ٣ مرات (البخاري).<br>• <b>بعد كل صلاة:</b> «أمرني رسول الله ﷺ أن أقرأ بالمعوذات دبر كل صلاة» (أبو داود، وصححه الألباني).</small></div>
-  ${MW.map(([n,t,sub,m])=>`<div class="dws"><p class="dwl">📖 ${t}</p><small>${sub}</small>${Q[n-1].v.map((v,i)=>`<p class="lailt" style="margin-top:8px">${esc(v)} <span class="num">۝${ar(i+1)}</span></p>${m[i]?`<small>${esc(m[i])}</small>`:''}`).join('')}</div>`).join('')}
+  ${MW.map(([n,t,sub,m])=>`<div class="dws"><p class="dwl">📖 ${t}</p><small>${sub}</small>${Q[n-1].v.map((v,i)=>`<p class="lailt" style="margin-top:8px">${esc(v)} <span class="num">۝${ar(i+1)}</span></p>${m[i]?`<small>${esc(m[i])}</small>`:''}${tfxBtns(n,i+1)}`).join('')}</div>`).join('')}
   <p class="note" style="text-align:center">الاستعاذة معناها إنك بتلجأ لربنا وتتحصّن بيه، مش إنك تعيش خايف.</p>`;
   $('#dwov').hidden=false;const bx=$('#dwov .dwbox');if(bx)bx.scrollTop=0};
  const mv=()=>{const b=$('#mwb');if(b)b.hidden=!(typeof cur!=='undefined'&&cur>=112)};
@@ -2908,7 +2924,7 @@ function apBind(){if(!ayAudio||ayAudio.dataset.ap)return;ayAudio.dataset.ap=1;['
  [1,5,'«هذا بيني وبين عبدي، ولعبدي ما سأل»','هنا بتعترف: مش هعبد غيرك، ومش هعتمد إلا عليك. وبتقول «نعبد» و«نستعين» بالجمع، كأنك واقف مع كل المؤمنين. واعتمد عليه حتى في الطاعة نفسها.'],
  [1,6,'«هذا لعبدي، ولعبدي ما سأل»','أهم طلب في حياتك: الهداية. وبتطلبه كل ركعة لأنك محتاجه دايمًا.'],
  [1,7,'«هذا لعبدي، ولعبدي ما سأل»','اللي أنعم الله عليهم ربنا وضّحهم في سورة النساء: «النبيين والصديقين والشهداء والصالحين» (النساء ٦٩). وطريقهم بيجمع العلم والعمل. وقال المفسرون: المغضوب عليهم عرفوا الحق ومعملوش بيه، والضالين عملوا من غير علم.']];
- window.openFatiha=()=>{if(!Q)return;$('#dwbody').innerHTML=`<div class="dwhd"><i>🤲</i><h3>الفاتحة وانت بتصلي</h3></div><p class="note" style="text-align:center">قال الله تعالى: «قسمت الصلاة بيني وبين عبدي نصفين، ولعبدي ما سأل» (رواه مسلم). وانت بتقرا، ربنا بيرد عليك آية آية:</p><div class="dws"><p class="dwl">🌅 قبل الفاتحة: دعاء الاستفتاح</p><p class="lailt">سبحانك اللهم وبحمدك، وتبارك اسمك، وتعالى جدّك، ولا إله غيرك</p><small>أبو داود والترمذي، وصححه الألباني.<br>• <b>سبحانك:</b> بنزّهك يا رب عن أي نقص، وبنبهر بعظمة خلقك.<br>• <b>وبحمدك:</b> كل فضل وخير مني ومن غيري، الفضل فيه ليك.<br>• <b>وتبارك اسمك:</b> البركة في وقتي وفلوسي وشغلي بتيجي بذكر اسمك.<br>• <b>وتعالى جدّك:</b> عظمتك وقدرتك أعلى من أي حاجة شاغلاني.<br>• <b>ولا إله غيرك:</b> مفيش حد أعبده وأتعلق بيه غيرك.</small></div>${FT.map(([s,a,r,m])=>`<div class="dws"><p class="lailt">${esc(Q[s-1].v[a-1])} <span class="num">۝${ar(a)}</span></p><p class="dwl">ربنا بيقول: ${r}</p><small>${esc(m)}</small></div>`).join('')}<div class="dws"><p class="dwl">⭐ من فضلها</p><small>• قال النبي ﷺ عنها: «أعظم سورة في القرآن… هي السبع المثاني والقرآن العظيم الذي أوتيته» (البخاري).<br>• وصحابي رقى بيها واحد ملدوغ فقام، فقال النبي ﷺ: «وما يدريك أنها رقية؟» (البخاري ومسلم).<br>• وبتتكرر في كل ركعة لأن احتياجك للحمد والاستعانة والهداية متكرر كل لحظة.</small></div><p class="note" style="text-align:center">جرّب في الصلاة الجاية: اقرا على مهل، واسكت لحظة بعد كل آية وافتكر الرد.</p>`;
+ window.openFatiha=()=>{if(!Q)return;$('#dwbody').innerHTML=`<div class="dwhd"><i>🤲</i><h3>الفاتحة وانت بتصلي</h3></div><p class="note" style="text-align:center">قال الله تعالى: «قسمت الصلاة بيني وبين عبدي نصفين، ولعبدي ما سأل» (رواه مسلم). وانت بتقرا، ربنا بيرد عليك آية آية:</p><div class="dws"><p class="dwl">🌅 قبل الفاتحة: دعاء الاستفتاح</p><p class="lailt">سبحانك اللهم وبحمدك، وتبارك اسمك، وتعالى جدّك، ولا إله غيرك</p><small>أبو داود والترمذي، وصححه الألباني.<br>• <b>سبحانك:</b> بنزّهك يا رب عن أي نقص، وبنبهر بعظمة خلقك.<br>• <b>وبحمدك:</b> كل فضل وخير مني ومن غيري، الفضل فيه ليك.<br>• <b>وتبارك اسمك:</b> البركة في وقتي وفلوسي وشغلي بتيجي بذكر اسمك.<br>• <b>وتعالى جدّك:</b> عظمتك وقدرتك أعلى من أي حاجة شاغلاني.<br>• <b>ولا إله غيرك:</b> مفيش حد أعبده وأتعلق بيه غيرك.</small></div>${FT.map(([s,a,r,m])=>`<div class="dws"><p class="lailt">${esc(Q[s-1].v[a-1])} <span class="num">۝${ar(a)}</span></p><p class="dwl">ربنا بيقول: ${r}</p><small>${esc(m)}</small>${tfxBtns(s,a)}</div>`).join('')}<div class="dws"><p class="dwl">⭐ من فضلها</p><small>• قال النبي ﷺ عنها: «أعظم سورة في القرآن… هي السبع المثاني والقرآن العظيم الذي أوتيته» (البخاري).<br>• وصحابي رقى بيها واحد ملدوغ فقام، فقال النبي ﷺ: «وما يدريك أنها رقية؟» (البخاري ومسلم).<br>• وبتتكرر في كل ركعة لأن احتياجك للحمد والاستعانة والهداية متكرر كل لحظة.</small></div><p class="note" style="text-align:center">جرّب في الصلاة الجاية: اقرا على مهل، واسكت لحظة بعد كل آية وافتكر الرد.</p>`;
   $('#dwov').hidden=false;const bx=$('#dwov .dwbox');if(bx)bx.scrollTop=0};
  const fv=()=>{const b=$('#fatb');if(b)b.hidden=!(typeof cur!=='undefined'&&cur===1)};
  document.addEventListener('click',e=>{if(e.target.closest('[data-fatiha],#fatb')){e.preventDefault();openFatiha();return}setTimeout(fv,400)});
