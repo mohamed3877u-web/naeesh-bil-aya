@@ -3192,20 +3192,22 @@ async function modernImage(s,a,o){try{await Promise.all([document.fonts.load('56
   
   const R=W-SW-80,L=90,MW=R-L;x.direction='rtl';x.textAlign='right';x.textBaseline='alphabetic';
   let head=(o.adv&&!o.lbl?o.adv:'').trim()||'رسالة من الله ليك… اقرأها بقلبك';
-  let mean=o.mean;if(mean==null){try{const arr=await getT('muyassar',s);mean=cleanT(arr[a-1]||'').replace(/\s+/g,' ').trim();if(mean.length>190){mean=mean.slice(0,190);mean=mean.slice(0,mean.lastIndexOf(' '))+'…'}}catch(e){mean=''}}
+  let mean=o.mean;if(mean==null){try{const arr=await getT('muyassar',s);mean=cleanT(arr[a-1]||'').replace(/\s+/g,' ').trim()}catch(e){mean=''}}
   const verse=Q[s-1].v[a-1]+' ۝'+ar(a),ref=`سورة ${Q[s-1].name} · الآية ${ar(a)}`;
   let hs=74,vs=60,ms=38,hl,vl,ml;
   const lay=()=>{x.font=`700 ${hs}px "IBM Plex Sans Arabic", sans-serif`;hl=cWrap(x,head,MW);x.font=`${vs}px "Amiri Quran", serif`;vl=cWrap(x,verse,MW);x.font=`400 ${ms}px "IBM Plex Sans Arabic", sans-serif`;ml=mean?cWrap(x,'«'+mean+'»',MW):[];
     return hl.length*hs*1.28+60+50+vl.length*vs*1.9+(ml.length?40+ml.length*ms*1.6:0)+80};
-  let tot=lay();while(tot>H-260&&(hs>44||vs>34||ms>26)){hs=Math.max(44,hs-4);vs=Math.max(34,vs-3);ms=Math.max(26,ms-2);tot=lay()}
+  let tot=lay();while(tot>H-260&&(hs>40||vs>30||ms>22)){hs=Math.max(40,hs-4);vs=Math.max(30,vs-3);ms=Math.max(22,ms-2);tot=lay()}
+  let mcut=false;while(tot>H-260&&mean){const cut=sentCut(mean);if(cut===mean)break;mean=cut;mcut=true;tot=lay()}
   if(hl.length>4){hl=hl.slice(0,4)}
   let y=Math.max(150,(H-tot)/2)+hs;
   x.fillStyle='#161616';x.font=`700 ${hs}px "IBM Plex Sans Arabic", sans-serif`;hl.forEach(t=>{x.fillText(t,R,y);y+=hs*1.28});
   y+=36;x.fillStyle=A;x.font='600 40px "IBM Plex Sans Arabic", sans-serif';x.fillText('قال الله تعالى:',R,y);y+=30+vs;
   x.fillStyle='#1d1a14';x.font=`${vs}px "Amiri Quran", serif`;vl.forEach(t=>{x.fillText(t,R,y);y+=vs*1.9});
   if(ml.length){y+=10;x.fillStyle='#2b2b2b';x.font=`400 ${ms}px "IBM Plex Sans Arabic", sans-serif`;ml.forEach(t=>{x.fillText(t,R,y);y+=ms*1.6})}
-  y+=24;x.fillStyle=A;x.font='500 34px "IBM Plex Sans Arabic", sans-serif';x.fillText(ref+(mean?' — المعنى: التفسير الميسر':''),R,y);
+  y+=24;x.fillStyle=A;x.font='500 34px "IBM Plex Sans Arabic", sans-serif';x.fillText(ref+(mean?(mcut?' — من التفسير الميسر (جزء منه)':' — المعنى: التفسير الميسر'):''),R,y);
   return c.toDataURL('image/png')}
+window.sentCut=t=>{const m=[...t.matchAll(/[.؛:!؟](?=\s)/g)];if(m.length<1)return t;const i=m[m.length-1].index;return t.slice(0,i+1).trim()};
 const TRED={en:'en.sahih',fr:'fr.hamidullah',id:'id.indonesian',tr:'tr.diyanet',ur:'ur.jalandhry',bn:'bn.bengali',ru:'ru.kuliev',es:'es.cortes'},trCache={};
 async function ayahTr(s,a,lang){const ed=TRED[lang];if(!ed)return null;const k=ed+s+':'+a;if(trCache[k])return trCache[k];
   try{const r=await fetch(`https://api.alquran.cloud/v1/ayah/${s}:${a}/${ed}`);if(!r.ok)return null;const j=await r.json();const t=(j&&j.data&&j.data.text||'').trim();if(t)trCache[k]=t;return t||null}catch(e){return null}}
@@ -3221,12 +3223,12 @@ async function mushafImage(s,a,o){try{await Promise.all([document.fonts.load('80
   /* meaning: translation in the UI language, else the Muyassar tafsir */
   let mean=o.tr||o.mean,isTr=!!o.tr;if(mean==null){const L=o.lang||LANG;if(L!=='ar'){mean=await ayahTr(s,a,L);isTr=!!mean}
     if(!mean){try{const arr=await getT('muyassar',s);mean=cleanT(arr[a-1]||'').replace(/\s+/g,' ').trim()}catch(e){mean=''}}}
-  if(mean&&mean.length>260){mean=mean.slice(0,260);mean=mean.slice(0,mean.lastIndexOf(' '))+'…'}
   const verse=Q[s-1].v[a-1],MED=150;
   let fs=118,vl,ms=52,ml=[];
   const mfont=()=>isTr?`500 ${ms}px "IBM Plex Sans Arabic", "Segoe UI", sans-serif`:`400 ${ms}px "IBM Plex Sans Arabic", sans-serif`;
   const lay=()=>{x.font=`${fs}px "Amiri Quran", serif`;vl=cWrap(x,verse,W-260-MED);x.font=mfont();x.direction=isTr&&!/^(ur)$/.test(o.lang||LANG)?'ltr':'rtl';ml=mean?cWrap(x,mean,W-300):[];x.direction='rtl';return vl.length*fs*(fs<80?1.85:1.55)+60+ml.length*ms*1.35};
-  let tot=lay();while(tot>H-380&&(fs>44||ms>28)){if(fs>44)fs-=6;if(ms>28)ms-=2;tot=lay()}
+  let tot=lay();while(tot>H-380&&(fs>40||ms>24)){if(fs>40)fs-=6;if(ms>24)ms-=2;tot=lay()}
+  while(tot>H-380&&mean){const cut=sentCut(mean);if(cut===mean)break;mean=cut;tot=lay()}
   let y=190+(H-380-tot)/2+fs;
   /* verse lines; medallion after the last line */
   x.fillStyle=ink;x.font=`${fs}px "Amiri Quran", serif`;
@@ -3250,7 +3252,7 @@ function medal(x,cx,cy,rx,ry,num,ink){x.save();x.strokeStyle=ink;x.lineWidth=2.4
   [-1,1].forEach(d=>{const yy=cy+d*ry*.66;x.beginPath();x.moveTo(cx-rx*.55,yy);x.bezierCurveTo(cx-rx*.3,yy-d*ry*.22,cx-rx*.1,yy+d*ry*.02,cx,yy-d*ry*.14);x.bezierCurveTo(cx+rx*.1,yy+d*ry*.02,cx+rx*.3,yy-d*ry*.22,cx+rx*.55,yy);x.stroke();
     x.beginPath();x.arc(cx,cy+d*(ry+ry*.09),ry*.07,0,7);x.stroke();x.beginPath();x.arc(cx-rx*.14,cy+d*(ry+ry*.02),ry*.05,0,7);x.stroke();x.beginPath();x.arc(cx+rx*.14,cy+d*(ry+ry*.02),ry*.05,0,7);x.stroke()});
   x.fillStyle=ink;x.textAlign='center';x.textBaseline='middle';const f=Math.round(rx*(num.length>2?.62:.8));x.font=`700 ${f}px "IBM Plex Sans Arabic", sans-serif`;x.fillText(num,cx,cy+f*.06);x.restore()}
-async function ayahImage(s,a,o={}){return imgFooter(await ayahImage0(s,a,o))}
+async function ayahImage(s,a,o={}){return imgFooter(await ayahImage0(s,a,o))}window.__ayImg=ayahImage;
 async function ayahImage0(s,a,o={}){if(o.style==='mushaf')return mushafImage(s,a,o);if(String(o.style||'').startsWith('modern'))return modernImage(s,a,o);if(o.style==='sky'||o.style==='photo')return posterImage(s,a,o);try{await Promise.all([document.fonts.load('48px "Amiri Quran"'),document.fonts.load('600 34px "IBM Plex Sans Arabic"')])}catch(e){}
   const st=o.style||'night',adv=(o.adv||'').trim();
   const P={night:{ink:'#f6efe2',acc:'#e3b04b',sub:'#e8dcc6',brand:'#fff',panel:'rgba(255,255,255,.08)'},gold:{ink:'#f0c860',acc:'#e3b04b',sub:'#f3e3b5',brand:'#e3b04b',panel:'rgba(227,176,75,.10)'},parch:{ink:'#3b2a14',acc:'#8a5a1f',sub:'#4a3518',brand:'#6b4518',panel:'rgba(122,78,28,.10)'},cream:{ink:'#1d1a14',acc:'#a87a22',sub:'#3a3226',brand:'#a87a22',panel:'rgba(168,122,34,.09)'},emerald:{ink:'#f4ecd8',acc:'#e2c06b',sub:'#e9e0c6',brand:'#e2c06b',panel:'rgba(226,192,107,.10)'},sunset:{ink:'#fff8ea',acc:'#ffc15e',sub:'#fff1d6',brand:'#ffd27a',panel:'rgba(20,10,4,.45)'}}[st];
@@ -3322,7 +3324,7 @@ async function shareAyah(s,a,sub){shS={s,a,adv:sub||'',style:store.get('shstyle'
    </div>
    <div class="shbar"><button class="btn ghost" data-close style="flex:1">قفل</button></div>`;
   ov.classList.add('on');document.body.style.overflow='hidden';await shDraw();if(IS_NATIVE&&store.get('shauto',true))shDo('share')}
-async function shTafsir(){try{const arr=await getT('muyassar',shS.s);let t=cleanT(arr[shS.a-1]||'').replace(/\s+/g,' ').trim();if(t.length>170){t=t.slice(0,170);t=t.slice(0,t.lastIndexOf(' '))+'…'}return t}catch(e){return ''}}
+async function shTafsir(){try{const arr=await getT('muyassar',shS.s);let t=cleanT(arr[shS.a-1]||'').replace(/\s+/g,' ').trim();return t}catch(e){return ''}}
 async function shDraw(){if(!shS)return;const bw=$('#shbgw');if(bw)bw.style.display=shS.style==='photo'?'block':'none';document.querySelectorAll('#imgov [data-shs]').forEach(b=>b.classList.toggle('on',b.dataset.shs===shS.style));const im=$('#shimg');if(im)im.src=await ayahImage(shS.s,shS.a,shS)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');if(!b)return;const[s,a]=b.dataset.share.split(':').map(Number);shareAyah(s,a,b.dataset.sub||'')});
 
