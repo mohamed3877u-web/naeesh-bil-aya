@@ -775,6 +775,7 @@ body.ayp #pgfab{display:none!important}body.ayp.reading #rdfab{bottom:calc(var(-
 #glpop{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;background:#2a1c4a;color:#fff;border:1px solid #c99a3b;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:2px;font-size:16px;line-height:1.7}
 #glpop b{color:#f0c96a;font-size:17px}#glpop small{opacity:.6;font-size:12px}
 .glhint{display:block;margin-top:6px;font-size:12px!important;opacity:.7}
+.pwk button{flex:1;text-align:center;font:inherit;font-size:12px;padding:6px 2px;border-radius:10px;background:var(--goldsoft);color:var(--mute);cursor:pointer;border:0}.pwk button.on{background:var(--gold);color:#1b1406;font-weight:700}.pwk button.dn{color:var(--gold);font-weight:700}.pwk button.lock{opacity:.55}
 </style>
 <style>
 /*
@@ -1626,7 +1627,7 @@ function drawProg(){const box=$('#progcard');if(!box)return;
  const td=pgToday(),d=pgSel==null?td:pgSel,wi=Math.floor(d/7),W=PROG.w[wi],e=PG.e[d]||{},done=Object.keys(PG.e).filter(k=>PG.e[k].ok).length;
  if(PG.fin){box.innerHTML=`<b>🌱 ${PROG.t}</b><p style="margin:8px 0">خلصت الأربع أسابيع، ربنا يبارك فيك 🤍</p><div class="prule">خلي بالك من سمعك، ومن بصرك، ومن قلبك.</div>${vqTxt({q:[[17,36]]})}<p class="note">دفترك (${ar(done)} يوم):</p>${Object.keys(PG.e).sort((a,b)=>a-b).filter(k=>PG.e[k].a||PG.e[k].b).map(k=>`<div class="plog"><b>يوم ${ar(+k+1)}:</b> ${esc(PG.e[k].a||'')}${PG.e[k].b?`<br><small class="note">سبته ليه؟ ${esc(PG.e[k].b)}</small>`:''}</div>`).join('')||'<p class="note">الدفتر فاضي.</p>'}<button class="btn ghost" data-pgreset style="width:100%;margin-top:10px">ابدأه من جديد</button>`;return}
  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><b>🌱 ${PROG.t}</b><button class="chip" data-pgreset>⚙</button></div>
- <div class="pwk">${PROG.w.map((w,i)=>`<span class="${i===wi?'on':i<Math.floor(td/7)?'dn':''}">أسبوع ${ar(i+1)}<br>${w.n}</span>`).join('')}</div>
+ <div class="pwk">${PROG.w.map((w,i)=>`<button type="button" data-pgw="${i}" class="${i===wi?'on':i<Math.floor(td/7)?'dn':''}${i*7>td?' lock':''}">أسبوع ${ar(i+1)}<br>${w.n}</button>`).join('')}</div><p class="note pgwn" hidden></p>
  <div class="pdays">${[...Array(7)].map((_,k)=>{const dd=wi*7+k;return `<button data-pgd="${dd}" class="${PG.e[dd]&&PG.e[dd].ok?'dn':''}${dd===d?' cur':''}" ${dd>td?'disabled':''}>${ar(dd+1)}</button>`}).join('')}</div>
  <p style="margin:6px 0 2px"><b>يوم ${ar(d+1)} · ${W.k}</b></p><p style="margin:0 0 6px;line-height:1.85">${W.task}</p>
  <div class="prule"><b>قاعدة الأسبوع:</b> ${W.rule}<br><small class="note">${W.mean}</small></div>
@@ -1635,9 +1636,11 @@ function drawProg(){const box=$('#progcard');if(!box)return;
  <label for="pgb">سبته يفضل جوايا ليه؟</label><textarea id="pgb" rows="2" placeholder="من غير ما تحكم على نفسك…">${esc(e.b||'')}</textarea>
  <button class="btn${e.ok?' ghost':''}" data-pgok style="width:100%;margin-top:10px">${e.ok?'خلصت اليوم ده ✓':'✅ خلصت يوم '+ar(d+1)}</button>
  <p class="note" style="margin-top:6px">${ar(done)} من ٢٨ يوم · اللي بتكتبه بيتحفظ على موبايلك بس.</p>`}
+const box_n=()=>$('#progcard .pgwn');
 $('#progcard').addEventListener('click',e=>{const t=e.target;let b;
  if(t.closest('[data-pgstart]')){PG={start:Date.now(),e:{}};store.set('prog_senses',PG);pgSel=null;drawProg();return}
  if(b=t.closest('[data-pgreset]')){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='متأكد؟ دوس تاني';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=PG&&PG.fin?'ابدأه من جديد':'⚙'}},4000);return}PG=null;store.set('prog_senses',null);pgSel=null;drawProg();return}
+ if(b=t.closest('[data-pgw]')){const i=+b.dataset.pgw,td=pgToday();if(i*7>td){const n=box_n();if(n){n.hidden=false;n.textContent=`أسبوع ${ar(i+1)} هيفتح في يوم ${ar(i*7+1)} إن شاء الله 🌙`;setTimeout(()=>n.isConnected&&(n.hidden=true),3500)}return}const d=Math.min(td,i*7+6);pgSel=Math.floor(td/7)===i?null:(Object.keys(PG.e).map(Number).filter(k=>k>=i*7&&k<=d&&!PG.e[k].ok)[0]??i*7);drawProg();return}
  if(b=t.closest('[data-pgd]')){pgSel=+b.dataset.pgd;drawProg();return}
  if(t.closest('[data-pgok]')){const d=pgSel==null?pgToday():pgSel;PG.e[d]={...(PG.e[d]||{}),a:$('#pga').value,b:$('#pgb').value,ok:1};if(d===27||Object.keys(PG.e).filter(k=>PG.e[k].ok).length>=28)PG.fin=1;store.set('prog_senses',PG);pgSel=null;drawProg()}});
 $('#progcard').addEventListener('input',e=>{if(!PG||!/^pg[ab]$/.test(e.target.id))return;const d=pgSel==null?pgToday():pgSel;PG.e[d]={...(PG.e[d]||{}),[e.target.id==='pga'?'a':'b']:e.target.value};clearTimeout(PG._t);store.set('prog_senses',PG)});
