@@ -3106,9 +3106,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-hgo]');if(
  const open=html=>{$('#dwbody').innerHTML=html;$('#dwov').hidden=false;$('#dwov .dwbox').scrollTop=0};
  const close=()=>{$('#dwov').hidden=true};$('#dwx').addEventListener('click',close);$('#dwov').addEventListener('click',e=>{if(e.target.id==='dwov')close()});
  g.addEventListener('click',e=>{const b=e.target.closest('[data-dw]');if(!b)return;const p=PROF[+b.dataset.dw];
-  qP.then(()=>{const v=p.q.map(([s,a])=>`${esc(Q[s-1].v[a-1])} ۝${ar(a)}`).join(' '),ref=[...new Set(p.q.map(([s])=>Q[s-1].name))].map(n=>'سورة '+n).join(' · ');
+  qP.then(()=>{const vv=p.q.map(([s,a])=>`<div class="dwv">﴿${esc(Q[s-1].v[a-1])} ۝${ar(a)}﴾</div><small>سورة ${Q[s-1].name} · الآية ${ar(a)}</small>`).join('');
    open(`<div class="dwhd"><i>${p.i}</i><h3>${p.t}</h3></div>
-    <div class="dws"><p class="dwl">📖 آية تتأملها</p><div class="dwv">﴿${v}﴾</div><small>${ref}</small><button class="chip" data-share="${p.q[0][0]}:${p.q[0][1]}" data-sub="${esc(p.t)}">🖼 صورة للمشاركة</button></div>
+    <div class="dws"><p class="dwl">📖 ${p.q.length>1?'آيات تتأملها':'آية تتأملها'}</p>${vv}<button class="chip" data-share="${p.q[0][0]}:${p.q[0][1]}" data-sub="${esc(p.t)}">🖼 صورة للمشاركة</button></div>
     <div class="dws"><p class="dwl">✨ تأمّل</p><p>${p.r}</p></div>
     <div class="dws"><p class="dwl">💬 كلمة بحكمة لزمايلك</p><p>${p.w}</p></div>
     <div class="dws"><p class="dwl">🎯 نية تحتسبها</p><p>${p.n}</p></div>
