@@ -972,7 +972,8 @@ nav.tabs a.on{color:var(--gold);font-weight:700}
   </div>
   <div id="crisis" class="alert hidden"></div>
   <div id="answer"></div>
-  <button class="lailbtn" data-mw style="margin-top:14px">🛡️ حصنك اليومي: الإخلاص والمعوذتين <span>‹</span></button>
+  <button class="lailbtn" data-asr style="margin-top:14px">⏳ سورة العصر: خطة يومك <span>‹</span></button>
+  <button class="lailbtn" data-mw>🛡️ حصنك اليومي: الإخلاص والمعوذتين <span>‹</span></button>
   <button class="lailbtn" data-fatiha>🤲 الفاتحة وانت بتصلي: ربنا بيرد عليك آية آية <span>‹</span></button>
   <button class="backstrip" id="backstrip"><i>🤍</i><span><b>حاسس إنك بعيد عن ربنا؟</b><small>ابدأ طريق الرجوع، خطوة صغيرة كل يوم</small></span><em>‹</em></button>
   <div class="card" id="moodcard" style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>إحساسك النهارده إيه؟</b><button class="chip" id="journalbtn">📖 يومياتي</button></div><div class="chips" id="moods"></div><div id="moodres"></div><div id="joy" class="hidden" style="margin-top:12px"></div></div>
@@ -1000,6 +1001,7 @@ nav.tabs a.on{color:var(--gold);font-weight:700}
   <button class="card isgcard" id="isgcard"><i>🔁</i><span><b>🔁 استغفر بالمليار</b><small>كلمات علّمها النبي ﷺ أجرها بالمليارات، وعدّاد لاستغفارك</small><em id="isgmini"></em></span><u>‹</u></button>
   <button class="card isgcard" id="fatcard" data-fatiha><i>🤲</i><span><b>🤲 الفاتحة وانت بتصلي</b><small>ربنا بيرد عليك في كل آية، ومعاها دعاء الاستفتاح ومعانيه</small></span><u>‹</u></button>
   <button class="card isgcard" id="mwcard" data-mw><i>🛡️</i><span><b>🛡️ حصنك اليومي: الإخلاص والمعوذتين</b><small>معنى كل آية، وإمتى تقراهم من السنة الصحيحة</small></span><u>‹</u></button>
+  <button class="card isgcard" id="asrcard" data-asr><i>⏳</i><span><b>⏳ سورة العصر: خطة يومك</b><small>٤ حاجات تنجّيك من الخسارة، وتعلّم عليها كل يوم</small></span><u>‹</u></button>
   <div class="jrcard" id="jrcard"></div>
   <div class="card igcard" id="asmacard"></div>
   <div class="card" id="dailycard"><span class="spin"></span></div>
@@ -1042,7 +1044,7 @@ nav.tabs a.on{color:var(--gold);font-weight:700}
   <div id="mread" class="hidden reader">
     <div class="player">
       <div class="row" style="justify-content:space-between">
-        <button class="btn ghost" id="back">رجوع للسور</button><button class="chip" id="toolsbtn">⚙️ التلاوة والأدوات</button><button class="chip" id="pgplay">▶ اسمع الصفحة كاملة</button><button class="chip" id="fatb" hidden>🤲 الفاتحة وانت بتصلي</button><button class="chip" id="mwb" hidden>🛡️ الحصن: معانيها ووقتها</button><button class="chip" id="sinfob">🎯 مقاصد السورة</button>
+        <button class="btn ghost" id="back">رجوع للسور</button><button class="chip" id="toolsbtn">⚙️ التلاوة والأدوات</button><button class="chip" id="pgplay">▶ اسمع الصفحة كاملة</button><button class="chip" id="fatb" hidden>🤲 الفاتحة وانت بتصلي</button><button class="chip" id="asrb" hidden>⏳ العصر: خطة يومك</button><button class="chip" id="mwb" hidden>🛡️ الحصن: معانيها ووقتها</button><button class="chip" id="sinfob">🎯 مقاصد السورة</button>
         <b id="rname"></b>
       </div>
       <div class="row rtool" style="margin-top:8px;gap:8px"><button class="btn ghost" id="recpick" style="flex:1;text-align:start;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">🎧 <span id="recname">اختار القارئ</span> ▾</button><select id="reciter" aria-label="قارئ السورة" style="display:none"><option value="">بنحمّل القرّاء…</option></select><select id="ayrec" aria-label="قارئ الآيات" style="flex:1"></select></div><div id="audbox" class="rtool" style="margin-top:8px"></div>
@@ -2923,6 +2925,24 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-tfx]
  try{const arr=await getT(book,+s);let i=+a-1,t=arr[i]||'';while(!t.trim()&&i>0){i--;t=arr[i]||''}
   box.innerHTML=`<b>${book==='saadi'?'تفسير السعدي':'تفسير ابن كثير'}${i+1!==+a?` <small>(تفسير الآيات من ${ar(i+1)})</small>`:''}</b><div class="tfxt">${glossify(esc(t)).replace(/\n/g,'<br>')}</div><small class="glhint">الكلمات اللي تحتها خط دوس عليها تعرف معناها بالعامية</small>`}
  catch(x){box.innerHTML='<span class="note">مقدرناش نحمّل التفسير دلوقتي.</span>'}});
+
+/* ---------- سورة العصر: خطة يومك ---------- */
+{const AS=[['🤍','آمنوا','افتكر النهارده إن حياتك ليها غاية: إنك تعبد ربنا وترضيه.','جدّد نيتك الصبح: «يا رب يومي ده ليك».'],
+ ['🛠️','وعملوا الصالحات','الإيمان لازم يبان في أفعالك، مش كلام بس.','اعمل حاجة خير واحدة على الأقل: صلاة في وقتها، أو برّ، أو مساعدة حد.'],
+ ['🗣️','وتواصوا بالحق','تشارك الخير مع غيرك برفق، من غير تعالي.','قول كلمة طيبة أو نصيحة لحد بلطف، أو شارك آية.'],
+ ['🧗','وتواصوا بالصبر','تثبت على الطريق، وتشجّع غيرك يثبت.','كمّل على طاعة صعبة عليك، أو شجّع حد تعبان.']];
+ const ak=()=>'asr:'+dayKey();
+ window.openAsr=()=>{if(!Q)return;const d=store.get(ak(),[]);const V=Q[102].v;
+  $('#dwbody').innerHTML=`<div class="dwhd"><i>⏳</i><h3>سورة العصر: خطة يومك</h3></div>
+  <div class="dws">${V.map((v,i)=>`<p class="lailt">${esc(v)} <span class="num">۝${ar(i+1)}</span></p>`).join('')}${tfxBtns(103,1)}</div>
+  <div class="dws"><p class="dwl">⏳ المعنى</p><small>ربنا بيقسم بـ«العصر»، وهو الزمن اللي بيعدّي ومبيرجعش. وكل إنسان خسران، إلا اللي جمع ٤ حاجات. يعني وقتك هو رأس مالك: يا تكسب بيه، يا يضيع.</small></div>
+  <div class="dws"><p class="dwl">✅ خطة النهارده: علّم على اللي عملته</p>${AS.map(([i,t,m,a],k)=>`<div class="jumi ${d.includes(k)?'on':''}"><button class="jumc" data-asrk="${k}">${d.includes(k)?'✓':i}</button><div><b>﴿${t}﴾</b><p>${esc(m)}</p><small>${esc(a)}</small></div></div>`).join('')}<small class="note">${d.length===4?'ما شاء الله، جمعت الأربعة النهارده 🤍':`${ar(d.length)} من ٤ النهارده`}</small></div>
+  <div class="dws"><p class="dwl">📜 قالوا عنها</p><small>• قال الإمام الشافعي: «لو تدبّر الناس هذه السورة لوسعتهم» (ذكره ابن كثير في تفسيره).<br>• وكان الاتنين من الصحابة لما يتقابلوا، ميفترقوش إلا لما واحد فيهم يقرا على التاني سورة العصر، وبعدين يسلّم عليه (رواه الطبراني في «الأوسط»، ونقله ابن كثير في تفسيره).</small></div>`;
+  $('#dwov').hidden=false;const bx=$('#dwov .dwbox');if(bx)bx.scrollTop=0};
+ const av=()=>{const b=$('#asrb');if(b)b.hidden=!(typeof cur!=='undefined'&&cur===103)};
+ document.addEventListener('click',e=>{const k=e.target.closest('[data-asrk]');if(k){const d=store.get(ak(),[]),i=+k.dataset.asrk;if(!d.includes(i))d.push(i);store.set(ak(),d);const sc=$('#dwov .dwbox').scrollTop;openAsr();$('#dwov .dwbox').scrollTop=sc;return}
+  if(e.target.closest('[data-asr],#asrb')){e.preventDefault();openAsr();return}setTimeout(av,400)});
+ addEventListener('hashchange',()=>setTimeout(av,400));}
 /* ---------- حصنك اليومي: الإخلاص والمعوذتين ---------- */
 {const MW=[[112,'سورة الإخلاص','«تعدل ثلث القرآن» (البخاري)',['﴿أحد﴾: واحد، مفيش حد زيه.','﴿الصمد﴾: اللي كل الخلق محتاجينه وبيقصدوه في حاجاتهم، وهو مش محتاج حد.','مخلّفش ولا اتخلّف؛ مفيش حاجة تنقص من كماله.','مفيش حد يساويه أو يشبهه.']],
  [113,'سورة الفلق','استعاذة من الشر اللي برّاك',['﴿الفلق﴾: الصبح اللي بيشق الضلمة. اللي بيطلّع النور من الليل، يقدر يطلّعك من أي ضيق.','من شر كل المخلوقات.','﴿غاسق إذا وقب﴾: الليل لما يدخل بضلمته، واللي بينتشر فيه من أذى.','﴿النفاثات في العقد﴾: السواحر اللي بينفخوا في العقد. وحتى السحر ما بيضرّش إلا بإذن الله.','الحاسد لما يحسد.']],
@@ -2966,7 +2986,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-tfx]
    $('#dwbody').innerHTML=`<div class="dwhd"><i>☝️</i><h3>«لا إله إلا الله» في يومك</h3></div><p class="note" style="text-align:center">«أفضل الذكر: لا إله إلا الله» (الترمذي، وحسّنه الألباني). ودي أوقاتها في يومك من الأحاديث الصحيحة:</p>${L.map(([w,t,f])=>`<div class="dws"><p class="dwl">🕰 ${w}</p><p class="lailt">${esc(t)}</p><small>${esc(f)}</small></div>`).join('')}`;
    $('#dwov').hidden=false;const bx=$('#dwov .dwbox');if(bx)bx.scrollTop=0}});}
 /* ---------- تبويبات اكتشف ---------- */
-{const M={hbcard:'heart',isgcard:'heart',qlbcard:'heart',igcard:'heart',progcard:'heart',fatcard:'tdb',mwcard:'tdb',dailycard:'tdb',asmacard:'tdb',nmcard:'tdb',fdcard:'tdb',jrcard:'tdb',rdcamp:'tdb',dinwork:'life',sncard:'life',tdcard:'life',vidcard:'watch'};
+{const M={hbcard:'heart',isgcard:'heart',qlbcard:'heart',igcard:'heart',progcard:'heart',fatcard:'tdb',mwcard:'tdb',asrcard:'tdb',dailycard:'tdb',asmacard:'tdb',nmcard:'tdb',fdcard:'tdb',jrcard:'tdb',rdcamp:'tdb',dinwork:'life',sncard:'life',tdcard:'life',vidcard:'watch'};
  const V=$('#v-discover');[...V.children].forEach(c=>{if(M[c.id])c.dataset.dt=M[c.id];else if(c.querySelector('.dgrid'))c.dataset.dt='tools'});
  function dtSet(t,sv){V.querySelectorAll('[data-dt]').forEach(c=>c.classList.toggle('dthide',c.dataset.dt!==t));$('#dtabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.dtb===t));if(sv!==false)store.set('dtab',t)}
  dtSet(store.get('dtab','heart'),false);
