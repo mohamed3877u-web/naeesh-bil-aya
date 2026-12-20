@@ -1337,7 +1337,7 @@ $('#aimode').textContent=AI_URL?'':'وضع من غير إنترنت: بنختا�
 function offlineAnswer(p){const _a=tpAnswer(p);if(_a){const PR={'ظلم':['yusuf-end','aisha-ifk'],'حزن':['yaqub','umm-salama'],'قلق وخوف من المستقبل':['musa-sea','abubakr'],'ضيق رزق':['shuayb','cave-three'],'فراق حد عزيز':['musa-birth','umm-salama'],'ذنب وتوبة':['yunus','kaab'],'وحدة':['kahf','abubakr'],'مرض':['ayyub','umm-sulaym'],'مشاكل في البيت':['yusuf-end','luqman'],'صبر وابتلاء':['ayyub','bilal'],'محتاج حاجة ومستني دعوة':['zakariya','cave-three']};const k=TOPICS.find(x=>x.empathy===_a.empathy);_a.stories=PR[k&&k.k]||[];return _a}let t=null;
   if(!t)return{empathy:'ربنا يفرّج همّك. اختار من المواضيع اللي تحت الأقرب لحالك، أو اكتب بكلمات تانية.',verses:[[94,5],[94,6],[2,286],[13,28]].map(([s,a])=>({s,a})),steps:['صلّي ركعتين واحكي لربنا.','اكتب مشكلتك بكلمات أوضح، زي: رزق، حزن، خوف، ظلم.']};
   const PREF={'ظلم':['yusuf-end','aisha-ifk'],'حزن':['yaqub','umm-salama'],'قلق وخوف من المستقبل':['musa-sea','abubakr'],'ضيق رزق':['shuayb','cave-three'],'فراق حد عزيز':['musa-birth','umm-salama'],'ذنب وتوبة':['yunus','kaab'],'وحدة':['kahf','abubakr'],'مرض':['ayyub','umm-sulaym'],'مشاكل في البيت':['yusuf-end','luqman'],'صبر وابتلاء':['ayyub','bilal'],'محتاج حاجة ومستني دعوة':['zakariya','cave-three']};
-  return{empathy:t.empathy,bism:t.bism,verses:t.verses.map(([s,a,why,p])=>({s,a,why,p})),stories:PREF[t.k]||[],story:t.story,steps:t.steps}}
+  return{empathy:t.empathy,bism:t.bism,verses:t.verses.map(([s,a,why,p,mf,mt])=>({s,a,why,p,mf,mt})),stories:PREF[t.k]||[],story:t.story,steps:t.steps}}
 $('#ask').addEventListener('click',async()=>{
   const p=$('#prob').value.trim();if(!p){$('#prob').focus();return}
   $('#crisis').classList.add('hidden');if(danger.test(p))showCrisis();
@@ -1355,10 +1355,10 @@ function okRef(s,a){return Number.isInteger(s)&&s>=1&&s<=114&&Number.isInteger(a
 async function renderAnswer(r){
   if(r.crisis)showCrisis();
   const tf=await tafsir().catch(()=>null);
-  const vs=(Array.isArray(r.verses)?r.verses:[]).map(v=>({s:+v.s,a:+v.a,why:v.why,p:v.p})).filter(v=>okRef(v.s,v.a));
+  const vs=(Array.isArray(r.verses)?r.verses:[]).map(v=>({s:+v.s,a:+v.a,why:v.why,p:v.p,mf:v.mf,mt:v.mt})).filter(v=>okRef(v.s,v.a));
   let h='';
   if(r.empathy)h+=`<div class="card"><p style="margin:0;font-size:17px">${esc(r.empathy)}</p></div>`;
-  if(vs.length){h+='<h2>آيات لحالك</h2>'+(r.bism?'<div class="bismtop">﷽</div>':'')+(AYA_AUDIO?`<button class="btn ghost" data-play="${vs.map(v=>v.s+':'+v.a).join(',')}">▶ اسمع كل الآيات</button>`:'')+vs.map(v=>`<div class="card"><div class="ref">سورة ${esc(Q[v.s-1].name)} · آية ${ar(v.a)}</div><div class="ayah">${(()=>{const t=Q[v.s-1].v[v.a-1];if(!v.p)return esc(t);const st=x=>x.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u08F0-\u08FF\u0640]/g,''),W=t.split(' '),P=st(v.p).split(' ');for(let k=1;k<W.length;k++){if(P.every((w,j)=>W[k+j]&&st(W[k+j])===w))return '… '+esc(W.slice(k).join(' '))}return esc(t)})()} <span class="num">۝${ar(v.a)}</span></div>${tfxBtns(v.s,v.a)}${actBtns([[v.s,v.a]])}</div>`).join('')}
+  if(vs.length){h+='<h2>آيات لحالك</h2>'+(r.bism?'<div class="bismtop">﷽</div>':'')+(AYA_AUDIO?`<button class="btn ghost" data-play="${vs.map(v=>v.s+':'+v.a).join(',')}">▶ اسمع كل الآيات</button>`:'')+vs.map(v=>`<div class="card"><div class="ref">سورة ${esc(Q[v.s-1].name)} · آية ${ar(v.a)}</div><div class="ayah">${(()=>{const t=Q[v.s-1].v[v.a-1];if(!v.p)return esc(t);const st=x=>x.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u08F0-\u08FF\u0640]/g,''),W=t.split(' '),P=st(v.p).split(' ');for(let k=1;k<W.length;k++){if(P.every((w,j)=>W[k+j]&&st(W[k+j])===w))return '… '+esc(W.slice(k).join(' '))}return esc(t)})()} <span class="num">۝${ar(v.a)}</span></div>${tfxBtns(v.s,v.a,v)}${actBtns([[v.s,v.a]])}</div>`).join('')}
   const sids=(Array.isArray(r.stories)?r.stories:[]).map(x=>STORIES.find(y=>y.id===String(x&&x.id||x))).filter(Boolean).slice(0,3);
   if(sids.length){h+='<h2>قصص تشبه حالك</h2>'+sids.map(x=>`<div class="card"><span class="tag2">${x.cat}</span><b>${esc(x.title)}</b><p>${esc(x.summary)}</p><p style="margin:0 0 8px"><b>الدرس:</b> ${esc(x.lesson)}</p><button class="btn ghost" data-story="${x.id}">اقرأ القصة${x.s?' بآياتها':''}</button></div>`).join('')}
   const st=sids.length?{}:(r.story||{});const ss=+st.s,f=+st.from,t=+st.to;
@@ -2593,7 +2593,7 @@ const tpNorm=t=>strip(String(t||'')).replace(/[^ء-يa-z0-9 ]/gi,' ').replace(/\
 function tpRank(p){const n=tpNorm(p),raw=String(p||'');return TOPICS.map(t=>{let sc=0;if(t.k===raw)sc+=100;const re=new RegExp(t.w.source,'g');new Set([...(raw.match(re)||[]),...(n.match(re)||[])]).forEach(m=>{sc+=3+m.length/2});
   tpNorm(t.k).split(' ').filter(w=>w.length>2).forEach(w=>{if(n.includes(w))sc+=2});return {t,sc}}).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc)}
 function tpAnswer(p){const rk=tpRank(p),t=rk.length?rk[0].t:null;if(!t)return null;
-  return{empathy:t.empathy,bism:t.bism,verses:t.verses.map(([s,a,why,p])=>({s,a,why,p})),stories:(typeof TP_PREF!=='undefined'&&TP_PREF[t.k])||[],story:t.story,steps:t.steps,tad:t.tad,ex:t.ex,sn:t.sn,dua:t.dua,alts:rk.slice(1,4).map(x=>x.t.k)}}
+  return{empathy:t.empathy,bism:t.bism,verses:t.verses.map(([s,a,why,p,mf,mt])=>({s,a,why,p,mf,mt})),stories:(typeof TP_PREF!=='undefined'&&TP_PREF[t.k])||[],story:t.story,steps:t.steps,tad:t.tad,ex:t.ex,sn:t.sn,dua:t.dua,alts:rk.slice(1,4).map(x=>x.t.k)}}
 $('#quick').innerHTML=TOPICS.map(t=>`<button class="chip" data-tpk="${esc(t.k)}">${esc(t.k)}</button>`).join('');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tpk]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.tpk;$('#prob').value=k;$('#crisis').classList.add('hidden');qP.then(()=>renderAnswer(tpAnswer(k)||{}))},true);
 
@@ -2925,8 +2925,8 @@ document.addEventListener('click',e=>{const g=e.target.closest('.gl');let p=docu
  p.innerHTML=`<b>${g.textContent}</b><span>${GLOSS[g.dataset.gl]}</span><small>معنى الكلمة بالعامية</small>`;p.hidden=false;clearTimeout(p._t);p._t=setTimeout(()=>p.hidden=true,6000)},true);
 
 /* ---------- تفسير السعدي/ابن كثير داخل الكروت ---------- */
-window.tfxBtns=(s,a)=>`<div class="muy" data-muy="${s}:${a}"></div><div class="tfxb"><button class="chip" data-tfx="tabari:${s}:${a}">📕 الطبري</button><button class="chip" data-tfx="ibnkathir:${s}:${a}">📗 ابن كثير</button><button class="chip" data-tfx="baghawi:${s}:${a}">📙 البغوي</button><button class="chip" data-tfx="saadi:${s}:${a}">📘 السعدي</button></div><div class="tfxout" hidden></div>`;
-window.muyFill=()=>{const L=[...document.querySelectorAll('[data-muy]:not([data-done])')];if(!L.length)return;tafsir().then(t=>L.forEach(e=>{const[s,a]=e.dataset.muy.split(':').map(Number);const x=cleanT((t[s-1]||[])[a-1]||'').trim();e.dataset.done=1;e.innerHTML=x?`<b>📖 التفسير الميسر</b><p>${glossify(esc(x))}</p>`:''})).catch(()=>{})};
+window.tfxBtns=(s,a,o)=>`<div class="muy" data-muy="${s}:${a}"${o&&o.mf?` data-mf="${o.mf}"`:''}${o&&o.mt?` data-mt="${o.mt}"`:''}></div><div class="tfxb"><button class="chip" data-tfx="tabari:${s}:${a}">📕 الطبري</button><button class="chip" data-tfx="ibnkathir:${s}:${a}">📗 ابن كثير</button><button class="chip" data-tfx="baghawi:${s}:${a}">📙 البغوي</button><button class="chip" data-tfx="saadi:${s}:${a}">📘 السعدي</button></div><div class="tfxout" hidden></div>`;
+window.muyFill=()=>{const L=[...document.querySelectorAll('[data-muy]:not([data-done])')];if(!L.length)return;tafsir().then(t=>L.forEach(e=>{const[s,a]=e.dataset.muy.split(':').map(Number);let x=cleanT((t[s-1]||[])[a-1]||'').trim();if(e.dataset.mf){const i=x.indexOf(e.dataset.mf);if(i>=0)x=x.slice(i)}if(e.dataset.mt){const i=x.indexOf(e.dataset.mt);if(i>0)x=x.slice(0,i).trim()}e.dataset.done=1;e.innerHTML=x?`<b>📖 التفسير الميسر</b><p>${glossify(esc(x))}</p>`:''})).catch(()=>{})};
 new MutationObserver(()=>{clearTimeout(window._muyT);window._muyT=setTimeout(muyFill,60)}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-tfx]');if(!b)return;e.preventDefault();const[book,s,a]=b.dataset.tfx.split(':'),box=b.parentElement.nextElementSibling;if(!box)return;
  if(!box.hidden&&box.dataset.k===b.dataset.tfx){box.hidden=true;b.classList.remove('on');return}
