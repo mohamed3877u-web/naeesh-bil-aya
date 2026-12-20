@@ -1363,7 +1363,7 @@ async function renderAnswer(r){
   if(sids.length){h+='<h2>قصص تشبه حالك</h2>'+sids.map(x=>`<div class="card"><span class="tag2">${x.cat}</span><b>${esc(x.title)}</b><p>${esc(x.summary)}</p><p style="margin:0 0 8px"><b>الدرس:</b> ${esc(x.lesson)}</p><button class="btn ghost" data-story="${x.id}">اقرأ القصة${x.s?' بآياتها':''}</button></div>`).join('')}
   const st=sids.length?{}:(r.story||{});const ss=+st.s,f=+st.from,t=+st.to;
   if(st.title){let ay='';if(okRef(ss,f)&&okRef(ss,t)&&t>=f&&t-f<12){ay=`<div class="ayah" style="font-size:21px">${Q[ss-1].v.slice(f-1,t).map((x,i)=>esc(x)+` <span class="num">۝${ar(f+i)}</span>`).join(' ')}</div>`}
-    h+=`<h2>قصة من القرآن</h2><div class="card"><b>${esc(st.title)}</b>${okRef(ss,f)?`<div class="ref">سورة ${esc(Q[ss-1].name)} · ${ar(f)}${t&&t!==f?'–'+ar(t):''}</div>`:''}<p>${esc(st.summary)}</p>${ay}${st.link?`<p style="margin-bottom:0"><b>ليك إنت:</b> ${esc(st.link)}</p>`:''}</div>`}
+    h+=`<h2>قصة من القرآن</h2><div class="card"><b>${esc(st.title)}</b>${okRef(ss,f)?`<div class="ref">سورة ${esc(Q[ss-1].name)} · ${ar(f)}${t&&t!==f?'–'+ar(t):''}</div>`:''}<p>${esc(st.summary)}</p>${ay}${st.link?`<p style="margin-bottom:0"><b>ولك أنت:</b> ${esc(st.link)}</p>`:''}</div>`}
   if(r.tad)h+=`<div class="card tpx"><p class="dwl">💡 تدبّر</p><p style="margin:0">${esc(r.tad)}</p></div>`;
   if(r.sn)h+=`<div class="card tpx sn"><p class="dwl">📜 من هدي النبي ﷺ</p><p class="snq">«${esc(r.sn[0])}»</p><small>رواه ${esc(r.sn[1])}</small></div>`;
   if(r.ex)h+=`<div class="card tpx ex"><p class="dwl">🌿 مثال من حياتنا</p><p style="margin:0">${esc(r.ex)}</p></div>`;
