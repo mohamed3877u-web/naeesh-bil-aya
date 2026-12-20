@@ -1119,9 +1119,9 @@ nav.tabs a.on{color:var(--gold);font-weight:700}
 
 <!-- ===== القصص ===== -->
 <section class="view" id="v-stories">
-  <div class="chips" id="libtabs" style="margin-top:16px"><button class="chip on" data-lt="stories">📜 القصص</button><button class="chip" data-lt="books">📚 كتب العلماء</button><button class="chip" data-lt="names">✨ أسماء الله الحسنى</button></div>
-  <div id="libnames" class="hidden"></div><div id="libbooks" class="hidden"><div id="blist"></div><div id="bread" class="hidden"></div></div>
-  <div id="libstories"><div id="slist"><div class="chips" id="scats"></div><div id="sitems"></div></div>
+  <div class="chips" id="libtabs" style="margin-top:16px"><button class="chip on" data-lt="names">✨ أسماء الله الحسنى</button><button class="chip" data-lt="stories">📜 القصص</button><button class="chip" data-lt="books">📚 كتب العلماء</button></div>
+  <div id="libnames"></div><div id="libbooks" class="hidden"><div id="blist"></div><div id="bread" class="hidden"></div></div>
+  <div id="libstories" class="hidden"><div id="slist"><div class="chips" id="scats"></div><div id="sitems"></div></div>
   <div id="sread" class="hidden"><button class="btn ghost" id="sback" style="margin-top:16px">رجوع للقصص</button><div id="sbody"></div></div></div>
 </section>
 
@@ -2348,7 +2348,7 @@ function renderStories(force){if($('#sitems').dataset.done&&!force)return;$('#si
   qP.then(()=>{$('#sitems').innerHTML=STORIES.filter(x=>scat==='الكل'||x.cat===scat||(scat==='للأطفال'&&x.kids)).map(x=>`<button class="story" data-id="${x.id}"><span class="tag2">${x.cat}</span><b>${esc(x.title)}</b><br><small>${x.s?'سورة '+esc(Q[x.s-1].name)+' · '+ar(x.from)+(x.to!==x.from?'–'+ar(x.to):''):esc(x.src||'')}</small></button>`).join('')})}
 $('#sitems').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openStory(b.dataset.id)});
 $('#sback').addEventListener('click',()=>{$('#sread').classList.add('hidden');$('#slist').classList.remove('hidden')});
-async function openStory(id){const x=STORIES.find(y=>y.id===id);if(!x)return;await qP;renderStories();
+async function openStory(id){const x=STORIES.find(y=>y.id===id);if(!x)return;{const sb=document.querySelector('#libtabs [data-lt="stories"]');if(sb&&!sb.classList.contains('on'))sb.click()}await qP;renderStories();
   $('#slist').classList.add('hidden');$('#sread').classList.remove('hidden');
   let ay='';if(x.s){const tf=await tafsir().catch(()=>null);
     ay=`<h2>الآيات</h2><div class="card"><div class="ref">سورة ${esc(Q[x.s-1].name)} · ${ar(x.from)}${x.to!==x.from?'–'+ar(x.to):''}</div>`+Q[x.s-1].v.slice(x.from-1,x.to).map((v,i)=>`<div class="ayah" style="font-size:22px;margin:6px 0 2px">${esc(v)} <span class="num">۝${ar(x.from+i)}</span></div>${tf?`<details><summary>التفسير الميسر</summary><div class="tafsir">${esc(cleanT(tf[x.s-1][x.from+i-1]))}</div></details>`:''}`).join('')+`<button class="btn ghost" data-open="${x.s}:${x.from}" style="margin-top:10px">افتحها في المصحف</button></div>`}
@@ -2359,6 +2359,7 @@ async function openStory(id){const x=STORIES.find(y=>y.id===id);if(!x)return;awa
 
 /* ---------- كتب العلماء ---------- */
 $('#libtabs').addEventListener('click',e=>{const b=e.target.closest('[data-lt]');if(!b)return;document.querySelectorAll('#libtabs .chip').forEach(x=>x.classList.toggle('on',x===b));const lt=b.dataset.lt;$('#libbooks').classList.toggle('hidden',lt!=='books');$('#libstories').classList.toggle('hidden',lt!=='stories');$('#libnames').classList.toggle('hidden',lt!=='names');if(lt==='books')drawBooks();if(lt==='names')drawNames()});
+setTimeout(()=>{const nb=document.querySelector('#libtabs [data-lt="names"]');if(nb&&nb.classList.contains('on'))drawNames()},300);
 async function gzJSON(url){const r=await fetch(url);if(!r.ok)throw 0;const buf=new Uint8Array(await r.arrayBuffer());if(buf[0]===0x1f&&buf[1]===0x8b){const st=new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text())}return JSON.parse(new TextDecoder().decode(buf))}
 let BOOKS=null,bookCur=null,bookToc=null,bchunks={},bsec=0;
 async function drawBooks(){if(!BOOKS)BOOKS=await fetch('books/books.json').then(r=>r.json()).catch(()=>[]);if(bookCur)return;
