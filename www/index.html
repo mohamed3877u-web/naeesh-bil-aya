@@ -2336,12 +2336,18 @@ $('#compass').addEventListener('click',()=>{compOn=!compOn;const ev='ondeviceori
 (function(){const A=P('App');if(!A)return;A.addListener('backButton',()=>{try{
   const gp=document.getElementById('glpop');if(gp&&!gp.hidden){gp.hidden=true;return}
   const dw=document.getElementById('dwov');if(dw&&!dw.hidden){dw.hidden=true;return}
+  const ar=document.getElementById('azread');if(ar&&!ar.hidden){const c=document.getElementById('arclose');if(c)c.click();else ar.hidden=true;return}
+  for(const id of ['pvov','wbwov']){const o=document.getElementById(id);if(o&&!o.hidden){const x=o.querySelector('#pvx,[data-close],.x');if(x)x.click();else o.hidden=true;return}}
+  const bs=document.querySelector('.bsheet.open');if(bs){bs.classList.remove('open');return}
+  const tj=document.getElementById('tjsheet');if(tj&&tj.classList.contains('open')){tj.classList.remove('open');return}
+  const sr=document.getElementById('sread');if(sr&&!sr.classList.contains('hidden')){const x=document.getElementById('sback');if(x){x.click();return}}
+  const br=document.getElementById('bread');if(br&&!br.classList.contains('hidden')){const x=document.getElementById('bback');if(x){x.click();return}}
   const rb=document.getElementById('ringbox');if(rb&&rb.classList.contains('on')){stopRing();return}
   if(!$('#amenu').hidden){amClose();return}
   if($('#mread').classList.contains('apop')){const c=document.querySelector('#rtafsir [data-act=close]');if(c){c.click();return}}
   if(!$('#mread').classList.contains('hidden')){$('#back').click();return}
   const h=location.hash||'#hali';if(h!=='#hali'&&h!=='#'){location.hash='#hali';window.scrollTo(0,0);return}
-  }catch(e){}A.exitApp()})})();
+  }catch(e){if((location.hash||'#hali')!=='#hali'){location.hash='#hali';return}}A.exitApp()})})();
 
 /* ---------- القصص ---------- */
 const SCATS=['الكل','الأنبياء','الصحابة','من السنة','للأطفال'];let scat='الكل';
