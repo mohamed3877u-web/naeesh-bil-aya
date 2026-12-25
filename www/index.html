@@ -2362,7 +2362,7 @@ async function openStory(id){const x=STORIES.find(y=>y.id===id);if(!x)return;{co
   let ay='';if(x.s){const tf=await tafsir().catch(()=>null);
     ay=`<h2>الآيات</h2><div class="card"><div class="ref">سورة ${esc(Q[x.s-1].name)} · ${ar(x.from)}${x.to!==x.from?'–'+ar(x.to):''}</div>`+Q[x.s-1].v.slice(x.from-1,x.to).map((v,i)=>`<div class="ayah" style="font-size:22px;margin:6px 0 2px">${esc(v)} <span class="num">۝${ar(x.from+i)}</span></div>${tf?`<details><summary>التفسير الميسر</summary><div class="tafsir">${esc(cleanT(tf[x.s-1][x.from+i-1]))}</div></details>`:''}`).join('')+`<button class="btn ghost" data-open="${x.s}:${x.from}" style="margin-top:10px">افتحها في المصحف</button></div>`}
   $('#sbody').innerHTML=`<h2 style="margin-bottom:4px">${esc(x.title)}</h2><span class="tag2">${x.cat}</span>${x.src?`<span class="note">المصدر: ${esc(x.src)}</span>`:''}
-   <div class="card"><p style="margin-top:0;font-size:${scat==='للأطفال'&&x.kids?20:17}px;line-height:1.9">${esc(scat==='للأطفال'&&x.kids?x.kids:x.summary)}</p><p style="margin-bottom:0"><b>الدرس:</b> ${esc(x.lesson)}</p></div>${ay}`;
+   <div class="card"><p style="margin-top:0;white-space:pre-line;font-size:${scat==='للأطفال'&&x.kids?20:17}px;line-height:1.9">${esc(scat==='للأطفال'&&x.kids?x.kids:x.summary)}</p><p style="margin-bottom:0"><b>الدرس:</b> ${esc(x.lesson)}</p></div>${ay}`;
   const ob=$('#sbody [data-open]');if(ob)ob.onclick=()=>{const[n,a]=ob.dataset.open.split(':').map(Number);location.hash='#mushaf';renderSuras();qP.then(()=>openSura(n,a))};
   scrollTo(0,0)}
 
