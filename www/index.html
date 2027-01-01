@@ -75,7 +75,7 @@
 #fsbar .prev{font-family:"Amiri Quran","Amiri",serif;text-align:center;font-size:var(--qfs,25px);line-height:2;border-top:1px dashed var(--line);margin-top:8px;padding-top:4px}
 .reader .bism{font-size:calc(var(--qfs,25px)*.96)}
 .reader .sbanner{font-size:calc(var(--qfs,25px)*.8)}
-.qlines{font-size:calc(min(5.55vw,27px)*var(--qsc,1))!important;overflow-x:auto}.qlines .ql{white-space:nowrap}
+.qlines{font-size:calc(min(5.55vw,27px)*var(--qsc,1))!important;overflow-x:auto}.qlines .ql{white-space:nowrap}.qlines .ql>span{flex:none}
 #rtafsir .tafsir{font-size:var(--tfs,16px);line-height:1.95}
 @font-face{font-family:"KFGQPC Hafs";src:url(fonts/hafs.otf) format("opentype");font-display:swap}
 @font-face{font-family:"Scheherazade New";src:url(fonts/scheherazade.woff2) format("woff2");font-display:swap}
@@ -2064,12 +2064,14 @@ async function renderPrintedTxt(pg,fa){
       if(r<1)box.style.setProperty('font-size',(parseFloat(getComputedStyle(box).fontSize)*r*.985)+'px','important')}
     if(fa)setTimeout(()=>pickAyah(fa),0);else scrollTo(0,0)}
   catch(e){$('#rtext').innerHTML='<div class="card">حصلت مشكلة في عرض الصفحة. جرّب المصحف الرقمي.</div>'}}
+function qFit(){const box=document.querySelector('#rtext .qlines:not(.qtx)');if(!box)return;box.style.removeProperty('font-size');const ls=[...box.querySelectorAll('.ql:not(.qh)')];let r=1;ls.forEach(l=>{const j=l.style.justifyContent;l.style.justifyContent='flex-start';const w=l.scrollWidth;if(w>l.clientWidth)r=Math.min(r,l.clientWidth/w);l.style.justifyContent=j});if(r<1)box.style.setProperty('font-size',(parseFloat(getComputedStyle(box).fontSize)*r*.98)+'px','important')}
+addEventListener('resize',()=>{clearTimeout(window.__qf);window.__qf=setTimeout(qFit,150)});
 async function renderPrinted(pg,fa){$('#rtext').innerHTML='<div class="mpage" style="min-height:60vh;display:grid;place-items:center"><span class="spin"></span></div>';
-  try{const d=(await qpP())[pg-1];await Promise.all([qfont(d.f),qfont('QCF4_QBSML')]);if(curPage!==pg)return;
+  try{const d=(await qpP())[pg-1];await Promise.all([qfont(d.f),qfont('QCF4_QBSML'),d.l.some(L=>L[0]==='b')?qfont('QCF4_Hafs_01'):0]);if(curPage!==pg)return;
     let h=`<div class="mpage"><div class="mhead"><span class="mhs">${sName(pageVerses(pg)[0][0])}</span><span>الجزء ${JUZW[juzOfPage(pg)-1]}</span></div><div class="qlines" style="font-family:${d.f}">`;
-    for(const L of d.l){if(L[0]==='h')h+=`<div class="ql qh"><span style="font-family:QCF4_QBSML">${esc(L[2])}</span></div>`;else if(L[0]==='b')h+=`<div class="ql qb">${esc(L[1])}</div>`;
+    for(const L of d.l){if(L[0]==='h')h+=`<div class="ql qh"><span style="font-family:QCF4_QBSML">${esc(L[2])}</span></div>`;else if(L[0]==='b')h+=`<div class="ql qb"><span style="font-family:QCF4_Hafs_01">${esc(L[1])}</span></div>`;
       else{const ch=[...L[1]];h+=`<div class="ql${pg<=2?' c':''}">`+ch.map((c,k)=>`<span data-k="${L[2][k]||''}">${esc(c)}</span>`).join(pg<=2?' ':'')+'</div>'}}
-    $('#rtext').innerHTML=h+`</div><div class="mfoot"><span>${rubTxt(pg)}</span><span>الصفحة ${ar(pg)}</span></div></div>`;if(fa)setTimeout(()=>pickAyah(fa),0);else scrollTo(0,0)}
+    $('#rtext').innerHTML=h+`</div><div class="mfoot"><span>${rubTxt(pg)}</span><span>الصفحة ${ar(pg)}</span></div></div>`;qFit();if(fa)setTimeout(()=>pickAyah(fa),0);else scrollTo(0,0)}
   catch(e){if(curPage===pg)renderPrintedTxt(pg,fa)}}
 $('#toolsbtn').addEventListener('click',()=>$('#mread').classList.toggle('tools'));
 $('#back').addEventListener('click',()=>{$('#amenu').hidden=true;const a=$('#aud');if(a)a.pause();$('#mread').classList.add('hidden');$('#mlist').classList.remove('hidden')});
@@ -2197,7 +2199,7 @@ $('#amenu').addEventListener('click',async e=>{if(e.target===e.currentTarget){am
   case 'bg':amClose();if(document.body.classList.contains('reading')&&!document.body.classList.contains('rdui'))$('#rdfab').click();if(!$('#mread').classList.contains('mopen'))$('#mmbtn').click();if(!$('#mread').classList.contains('mtopen'))$('#mtbtn').click();$('#mtheme').scrollIntoView({block:'center',behavior:'smooth'});break}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#amenu').hidden)amClose()});
 /* حجم الخط ووضع الحفظ */
-let fs=store.get('fsize',25),tfs=store.get('tfsize',16);const applyFs=()=>{const d=document.documentElement.style;d.setProperty('--qfs',fs+'px');d.setProperty('--qsc',Math.max(.8,Math.min(1.3,fs/25)).toFixed(3));d.setProperty('--tfs',tfs+'px');
+let fs=store.get('fsize',25),tfs=store.get('tfsize',16);const applyFs=()=>{const d=document.documentElement.style;d.setProperty('--qfs',fs+'px');d.setProperty('--qsc',Math.max(.8,Math.min(1.3,fs/25)).toFixed(3));d.setProperty('--tfs',tfs+'px');setTimeout(()=>{try{typeof qFit==='function'&&qFit()}catch(e){}},30);
  const q=$('#fsq'),t=$('#fst');if(q){q.value=fs;t.value=tfs;$('#fsqv').textContent=ar(fs);$('#fstv').textContent=ar(tfs);$('#fsnote').textContent=(mmode()==='print')?'في المصحف المجوّد السطور بتفضل زي الورقي بالظبط، فلو كبّرت الخط قوي اسحب السطر يمين وشمال.':''}};
 const setFs=(q,t)=>{if(q!=null){fs=Math.max(18,Math.min(44,q));store.set('fsize',fs)}if(t!=null){tfs=Math.max(13,Math.min(26,t));store.set('tfsize',tfs)}applyFs()};applyFs();
 $('#fsbtn').addEventListener('click',()=>{const on=$('#mread').classList.toggle('fsopen');$('#fsbtn').classList.toggle('on',on);applyFs()});
