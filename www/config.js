@@ -8,3 +8,4 @@ window.HALY_CONFIG = {
   adBannerId: "",
   ads: false
 };
+window.QCF_BASE='fonts/qcf4/';
