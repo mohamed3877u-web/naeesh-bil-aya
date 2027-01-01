@@ -6,5 +6,5 @@ window.HALY_CONFIG = {
   /* إعلانات AdMob (أندرويد بس): حط هنا رقم وحدة إعلان البانر من حسابك، زي "ca-app-pub-xxxxxxxx/yyyyyyyy".
      طول ما هو فاضي، التطبيق بيعرض إعلانات جوجل التجريبية. ولو عايز تقفل الإعلانات خالص خلّي ads: false */
   adBannerId: "",
-  ads: true
+  ads: false
 };
