@@ -79,6 +79,7 @@ public class MediaNotifPlugin extends Plugin {
 
     @PluginMethod
     public void hide(PluginCall call) {
+        try { getContext().stopService(new Intent(getContext(), MediaPlaybackService.class)); } catch (Exception ignored) {}
         try {
             NotificationManagerCompat.from(getContext()).cancel(NID);
             session.setActive(false);
@@ -109,7 +110,7 @@ public class MediaNotifPlugin extends Plugin {
             .setContentText(text)
             .setContentIntent(content)
             .setDeleteIntent(pi("stop", 5))
-            .setOngoing(playing)
+            .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -125,11 +126,19 @@ public class MediaNotifPlugin extends Plugin {
             if (getActivity() != null) androidx.core.app.ActivityCompat.requestPermissions(getActivity(), new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 7302);
             throw new RuntimeException("perm");
         }
-        NotificationManagerCompat.from(c).notify(NID, b.build());
+        MediaPlaybackService.notif = b.build();
+        if (MediaPlaybackService.running) { NotificationManagerCompat.from(c).notify(NID, MediaPlaybackService.notif); return; }
+        Intent si = new Intent(c, MediaPlaybackService.class);
+        try {
+            ContextCompat.startForegroundService(c, si);
+        } catch (Exception e) {
+            NotificationManagerCompat.from(c).notify(NID, MediaPlaybackService.notif);
+        }
     }
 
     @Override
     protected void handleOnDestroy() {
+        try { getContext().stopService(new Intent(getContext(), MediaPlaybackService.class)); } catch (Exception ignored) {}
         try { NotificationManagerCompat.from(getContext()).cancel(NID); } catch (Exception ignored) {}
         try { getContext().unregisterReceiver(rx); } catch (Exception ignored) {}
         try { session.release(); } catch (Exception ignored) {}
