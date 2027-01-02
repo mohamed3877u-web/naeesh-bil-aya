@@ -30,6 +30,20 @@ public class MediaNotifPlugin extends Plugin {
     private BroadcastReceiver rx;
     private String title = "", text = "";
     private boolean playing = false;
+    private android.graphics.Bitmap art;
+
+    private android.graphics.Bitmap art() {
+        if (art != null) return art;
+        try {
+            android.graphics.drawable.Drawable d = getContext().getPackageManager().getApplicationIcon(getContext().getPackageName());
+            int n = 256;
+            art = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas cv = new android.graphics.Canvas(art);
+            d.setBounds(0, 0, n, n);
+            d.draw(cv);
+        } catch (Exception ignored) {}
+        return art;
+    }
 
     @Override
     public void load() {
@@ -98,6 +112,8 @@ public class MediaNotifPlugin extends Plugin {
         session.setMetadata(new MediaMetadataCompat.Builder()
             .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
             .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, text)
+            .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "نعيش بالآية")
+            .putBitmap(MediaMetadataCompat.METADATA_KEY_ART, art())
             .build());
         session.setActive(true);
 
@@ -108,6 +124,8 @@ public class MediaNotifPlugin extends Plugin {
             .setSmallIcon(playing ? android.R.drawable.ic_media_play : android.R.drawable.ic_media_pause)
             .setContentTitle(title)
             .setContentText(text)
+            .setLargeIcon(art())
+            .setSubText("نعيش بالآية")
             .setContentIntent(content)
             .setDeleteIntent(pi("stop", 5))
             .setOngoing(true)
