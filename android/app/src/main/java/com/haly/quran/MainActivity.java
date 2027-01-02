@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(GallerySaverPlugin.class);
+        registerPlugin(MediaNotifPlugin.class);
         super.onCreate(savedInstanceState);
         try {
             WebSettings s = this.bridge.getWebView().getSettings();
