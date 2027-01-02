@@ -735,6 +735,8 @@ body.reading #pnav{padding:0 8px}
 .azv1744{margin:14px 0 4px;padding:14px 16px;border-radius:18px;text-align:center;background:linear-gradient(135deg,rgba(31,122,77,.10),rgba(176,122,42,.10));border:1px solid var(--line)}.azv1744 span{display:block;font-family:"KFGQPC Uthmanic Script HAFS","Amiri Quran",serif;font-size:22px;line-height:1.9}.azv1744 small{color:var(--muted,#8a8f9c);font-size:12px}
 #amenu .amls{display:flex;flex-direction:column;gap:8px;margin:10px 0}#amenu .amls button{border:1px solid rgba(91,42,140,.25);background:rgba(255,255,255,.7);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;text-align:right;cursor:pointer;color:#3b1d5e}#amenu .amls small{color:#8a6fa8;font-size:12px}
 #ayjsheet .ayjgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;overflow:auto;padding:4px}#ayjsheet .ayjgrid button{border:1px solid rgba(31,95,58,.3);background:#fff;border-radius:10px;padding:10px 0;font:inherit;font-size:16px;cursor:pointer;color:#1f5f3a}#ayjsheet .ayjgrid button.on{background:#1f5f3a;color:#fff}
+#setbtn{width:36px;height:32px;border-radius:99px;background:rgba(255,255,255,.14);color:#f4efe4;border:1px solid rgba(255,255,255,.25);font-size:15px;cursor:pointer}
+#setin .sg{margin:12px 0 4px;font-weight:700;color:var(--gold,#b8862b);font-size:14px}#setin .sr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}#setin .sr>span{flex:1 1 100%;font-size:13px;color:var(--muted,#777)}#setin .chip.on{background:#1f5f3a;color:#fff}
 #pgfab{display:none;position:fixed;left:70px;bottom:calc(14px + var(--adh,0px) + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));z-index:61;width:48px;height:48px;border-radius:50%;border:0;background:rgba(20,83,45,.85);color:#fff;font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
 body.reading #pgfab{display:block}body.reading:not(.rdui) #pgfab:not(.on){opacity:.55}body.reading.rdui #pgfab{bottom:calc(78px + var(--adh,0px) + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
 .wbwg .wplay{border:0;background:none;font-size:16px;cursor:pointer;padding:0 2px}
@@ -955,12 +957,13 @@ nav.tabs a.on{color:var(--gold);font-weight:700}
     <path d="M64 30a18 18 0 1 0 14 30a14 14 0 1 1-14-30z" fill="#f3d9a4"/>
     <path d="M0 150 Q100 132 200 142 T400 136 V160 H0Z" fill="#2a2440" opacity=".55"/>
   </svg>
-  <div class="hdbtns"><button id="themebtn" aria-label="الوضع الليلي">🌙</button><button id="langbtn" aria-label="Language / اللغة">🌐 العربية</button></div>
+  <div class="hdbtns"><button id="setbtn" aria-label="الإعدادات">⚙️</button><button id="themebtn" aria-label="الوضع الليلي">🌙</button><button id="langbtn" aria-label="Language / اللغة">🌐 العربية</button></div>
   <div class="wrap">
     <h1 id="ttl">نعيش بالآية</h1>
     <p class="sub" id="subt">احكِ اللي في قلبك، ونلاقي لك آيات تطمّنك وتدلّك.</p>
   </div>
 </header>
+<div id="setsheet" class="bsheet" role="dialog" aria-label="الإعدادات"><div class="in" id="setin" style="max-height:85vh;overflow:auto"></div></div>
 <div id="langsheet" class="bsheet" role="dialog" aria-label="Language"><div class="in" id="langin"></div></div>
 
 <main class="wrap">
@@ -1402,8 +1405,8 @@ const mmode=()=>store.get('mmode','print');
 let curPage=1;
 function openSura(n,hl){$('#mlist').classList.add('hidden');$('#mread').classList.remove('hidden');store.set('lastSura',n);renderPage(pageOf(n,hl||1),n,hl)}
 function pageVerses(pg){const[s0,a0]=PSTART[pg-1],[s1,a1]=pg<604?PSTART[pg]:[115,1],out=[];let x=s0,y=a0;while(x<s1||(x===s1&&y<a1)){out.push([x,y]);y++;if(y>Q[x-1].v.length){x++;y=1;if(x>114)break}}return out}
-function mkDraw(){const k=mmode()==='print'?(qtjOn()?'print':'printbw'):(tjOn()?'tajweed':'digital');document.querySelectorAll('#mkind [data-mk]').forEach(c=>c.classList.toggle('on',c.dataset.mk===k))}
-document.addEventListener('click',e=>{const b=e.target.closest('#mkind [data-mk]');if(!b)return;const k=b.dataset.mk;if(k==='print'||k==='printbw'){store.set('mmode','print');store.set('qtj',k==='print');store.set('tajweed',false);store.set('gharib2',false)}else{store.set('mmode','digital');store.set('tajweed',k==='tajweed')}mkDraw();toast(k==='print'?'🎨 هيفتح مصحف المجمع ملوّن بالتجويد':k==='printbw'?'📖 هيفتح مصحف المجمع أبيض وأسود (محتاج نت أول مرة لكل صفحة)':k==='tajweed'?'🎨 هيفتح المصحف بالتجويد الملوّن':'🔤 هيفتح المصحف بالخط الرقمي')});
+function mkDraw(){const k=mmode()==='print'?(qtjOn()?'print':'printbw'):(tjOn()?'tajweed':'digital');document.querySelectorAll('[data-mk]').forEach(c=>c.classList.toggle('on',c.dataset.mk===k))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b)return;const k=b.dataset.mk;if(k==='print'||k==='printbw'){store.set('mmode','print');store.set('qtj',k==='print');store.set('tajweed',false);store.set('gharib2',false)}else{store.set('mmode','digital');store.set('tajweed',k==='tajweed')}mkDraw();toast(k==='print'?'🎨 هيفتح مصحف المجمع ملوّن بالتجويد':k==='printbw'?'📖 هيفتح مصحف المجمع أبيض وأسود (محتاج نت أول مرة لكل صفحة)':k==='tajweed'?'🎨 هيفتح المصحف بالتجويد الملوّن':'🔤 هيفتح المصحف بالخط الرقمي')});
 setTimeout(()=>{try{mkDraw()}catch(e){}},0);addEventListener('hashchange',()=>{try{mkDraw()}catch(e){}});
 function drawModeChips(){mkDraw();{const k=document.querySelector('#kfcredit');if(k)k.hidden=mmode()!=='print'}{const m=document.querySelector('#mread');if(m)m.classList.toggle('tjon',tjOn()&&!(mmode()==='print'))}document.querySelectorAll('#mmode .chip').forEach(c=>c.classList.toggle('on',c.dataset.m===mmode()))}
 
@@ -3255,6 +3258,34 @@ async function mnPerm(ask){try{const LN=window.Capacitor&&Capacitor.Plugins&&Cap
 document.addEventListener('click',async e=>{if(!e.target.closest('#mnperm'))return;const r=await mnPerm(true);toast(r==='granted'?'🔔 تمام، شريط التحكم هيظهر فوق وعلى شاشة القفل أول ما التلاوة تشتغل.':r==='denied'?'🔕 الإشعارات مقفولة. افتح إعدادات الموبايل ← التطبيقات ← نعيش بالآية ← الإشعارات، وشغّلها.':'🔔 الخاصية دي بتشتغل في تطبيق الأندرويد.')});
 function mnHide(){try{MNP&&MNP.hide().catch(()=>{})}catch(e){}}
 if(MNP){try{MNP.addListener('action',d=>{const a=d&&d.action;if(!ayAudio)return;if(a==='play')ayAudio.play().catch(()=>{});else if(a==='pause')ayAudio.pause();else if(a==='next'){const b=$('#apnext');b&&!b.disabled&&b.click()}else if(a==='prev'){const b=$('#apprev');b&&!b.disabled&&b.click()}else if(a==='stop'){const b=$('#apstop');b&&b.click();mnHide()}setTimeout(mnUpd,250)})}catch(e){}}
+function setDraw(){const mk=mmode()==='print'?(qtjOn()?'print':'printbw'):'digital',th=mtCur(),rep=store.get('ayrep',1),sp=apSpd();
+ $('#setin').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><b>⚙️ الإعدادات</b><button class="chip" data-close>✕ قفل</button></div>
+ <div class="sg">📖 المصحف</div>
+ <div class="sr"><span>شكل المصحف</span><button class="chip${mk==='print'?' on':''}" data-mk="print">🎨 المجمع ملوّن بالتجويد</button><button class="chip${mk==='printbw'?' on':''}" data-mk="printbw">📖 المجمع أبيض وأسود</button><button class="chip${mk==='digital'?' on':''}" data-mk="digital">🔤 الرقمي</button></div>
+ <div class="sr"><span>الخلفية</span>${MTH.map(([k,n])=>`<button class="chip${k===th?' on':''}" data-st="${k}">${esc(n)}</button>`).join('')}</div>
+ <div class="sr"><span>حجم خط القرآن (أو كبّر وصغّر بصباعين على الصفحة)</span><button class="chip" data-sfs="-2">أ−</button><b id="setfs">${ar(fs)}</b><button class="chip" data-sfs="2">أ+</button><button class="chip" data-sfs="0">الحجم الأصلي</button></div>
+ <div class="sg">🎧 التلاوة</div>
+ <div class="sr"><span>القارئ</span><button class="chip" data-sact="rec">🎙 ${esc(ayRecName())} ▾</button></div>
+ <div class="sr"><span>تكرار الآية لما تختار «الآية دي بس»</span>${[1,3,5,10].map(n=>`<button class="chip${n===rep?' on':''}" data-srep="${n}">${ar(n)}×</button>`).join('')}</div>
+ <div class="sr"><span>سرعة التلاوة</span>${[0.75,1,1.25,1.5].map(n=>`<button class="chip${n===sp?' on':''}" data-sspd="${n}">${ar(String(n))}x</button>`).join('')}</div>
+ <div class="sg">🔔 الإشعارات</div>
+ <div class="sr"><span>شريط التحكم في التلاوة فوق وعلى شاشة القفل</span><button class="chip" id="mnperm">🔔 تفعيل الإشعارات</button></div>
+ <div class="sg">🌙 الشكل واللغة</div>
+ <div class="sr"><button class="chip" data-sact="theme">🌙 الوضع الليلي / النهاري</button><button class="chip" data-sact="lang">🌐 اللغة</button></div>
+ <div class="sg">ℹ️ عن التطبيق</div>
+ <p class="note" style="margin:4px 0">خط المصحف: مجمع الملك فهد لطباعة المصحف الشريف (مصحف المدينة النبوية). ألوان التجويد: الإصدار الرابع الملوّن المنشور على مكتبة QUL. التطبيق مجاني ومن غير إعلانات.</p>
+ <div class="sr"><a class="chip" href="privacy.html">سياسة الخصوصية</a></div>`}
+$('#setbtn').addEventListener('click',()=>{setDraw();$('#setsheet').classList.add('open')});
+$('#setsheet').addEventListener('click',e=>{const sh=$('#setsheet');if(e.target===sh||e.target.closest('[data-close]')){sh.classList.remove('open');return}
+ const t=e.target.closest('[data-st]');if(t){store.set('mtheme',t.dataset.st);mtApply();try{if(mmode()==='print'&&curPage&&!$('#mread').classList.contains('hidden'))renderPage(curPage)}catch(x){}setDraw();return}
+ const f=e.target.closest('[data-sfs]');if(f){const d=+f.dataset.sfs;setFs(d?fs+d:25);setDraw();return}
+ const r=e.target.closest('[data-srep]');if(r){store.set('ayrep',+r.dataset.srep);setDraw();return}
+ const p=e.target.closest('[data-sspd]');if(p){store.set('apspd',+p.dataset.sspd);if(ayAudio)ayAudio.playbackRate=+p.dataset.sspd;const b=$('#apspd');if(b)b.textContent=ar(p.dataset.sspd)+'x';setDraw();return}
+ if(e.target.closest('[data-mk]')){setTimeout(setDraw,30);return}
+ const a=e.target.closest('[data-sact]');if(!a)return;const k=a.dataset.sact;
+ if(k==='rec'){sh.classList.remove('open');$('#ayrq').value='';ayrList();$('#ayrsheet').classList.add('open')}
+ if(k==='theme'){$('#themebtn').click();setDraw()}
+ if(k==='lang'){sh.classList.remove('open');$('#langbtn').click()}});
 function mqTick(){if(!ayMq||!ayMq.e||!ayMq.T||!ayAudio||ayAudio.paused)return;const t=ayAudio.currentTime*1000,m=ayMq;
  const e=m.T.find(x=>+x.ayah>0&&t>=x.start_time&&t<x.end_time);
  if(e&&+e.ayah!==+m.e.ayah){const i=ayAll.findIndex(x=>x[0]===m.s&&+x[1]===+e.ayah);if(i>=0){ayPos=i;ayQueue=ayAll.slice(i+1);const it=ayAll[i];ayCur=it;m.it=it;m.e=e;apLabel(it);ayHl(it);return}}
