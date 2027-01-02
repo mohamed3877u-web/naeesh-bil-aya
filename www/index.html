@@ -2910,7 +2910,7 @@ function pgRun(from){if(!pgOn)return;let l=pageVerses(curPage);if(from){const i=
 function pgToggle(){if(pgOn){pgStop();return}if(!AYA_AUDIO){toast('تشغيل الصفحة بيشتغل في تطبيق الأندرويد.');return}
  if(ayAudio&&!ayAudio.paused){ayAudio.pause();ayQueue=[];resetPlay()}pgOn=true;pgUi();pgRun(selA?[cur,selA]:null);toast('🎧 '+ayRecName()+': الصفحة كاملة، وهتقلب لوحدها')}
 document.addEventListener('click',e=>{if(e.target.closest('#pgfab,#pgplay')){e.preventDefault();pgToggle()}if(e.target.closest('#sinfob')){e.preventDefault();sCard(cur)}});
-{const bk=$('#back');if(bk)bk.addEventListener('click',()=>pgStop())}
+/* الرجوع من المصحف ما بيوقفش التلاوة: بتكمّل وتتحكم فيها من المشغّل أو الإشعار */
 const WSEG={};let wAud=null,wT=0;
 async function wordPlay(s,a,wi){if(!AYA_AUDIO){toast('صوت الكلمة بيشتغل في تطبيق الأندرويد.');return}const k=s+':'+a;
  try{if(!WSEG[k]){const r=await fetch('https://api.quran.com/api/v4/recitations/7/by_ayah/'+k);if(!r.ok)throw 0;const d=await r.json();const f=(d.audio_files||[])[0];if(!f||!f.url)throw 0;
