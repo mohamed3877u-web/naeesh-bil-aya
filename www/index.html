@@ -3245,8 +3245,9 @@ function nextAy(){const it=ayQueue.shift();if(!it){if(ayEnd){const f=ayEnd;ayEnd
 let ayMq=null,mqReads=null,mqWarned=false;const MQT={};
 const mqNorm=u=>String(u||'').replace(/^https?:\/\//,'').replace(/\/+$/,'');
 async function mqTiming(server,s){const k=server+'|'+s;if(k in MQT)return MQT[k];try{if(!mqReads){const r=await fetch('https://www.mp3quran.net/api/v3/ayat_timing/reads');mqReads=await r.json()}const rd=(Array.isArray(mqReads)?mqReads:(mqReads.reads||[])).find(x=>mqNorm(x.folder_url||x.server)===mqNorm(server));if(!rd)return MQT[k]=null;const r2=await fetch('https://www.mp3quran.net/api/v3/ayat_timing?surah='+s+'&read='+rd.id);const T=await r2.json();return MQT[k]=(Array.isArray(T)&&T.length)?T:null}catch(e){return MQT[k]=null}}
-function mqNext(it,rec){ayCur=it;ayWseg=null;const r=(RECITERS||[]).find(x=>'mq:'+x.id===rec);if(!r){toast('القارئ ده مش متاح دلوقتي.');resetPlay();return}if(r.list&&r.list.length&&!r.list.includes(+it[0])){ayAudio.pause();ayMq=null;while(ayQueue.length&&ayQueue[0][0]===it[0])ayQueue.shift();toast('🎙 '+r.name+' مش مسجّل سورة '+(Q[it[0]-1]?Q[it[0]-1].name:'')+' على mp3quran. اختار قارئ تاني.');typeof pgStop==='function'&&pgStop(true);resetPlay();return}const url=String(r.server).replace(/^http:/,'https:')+String(it[0]).padStart(3,'0')+'.mp3';
- mqTiming(r.server,it[0]).then(T=>{if(ayCur!==it)return;const e=T&&T.find(x=>+x.ayah===+it[1]);const same=ayAudio.src===url;if(!same)ayAudio.src=url;ayMq={it,e,T,s:it[0]};
+function mqNext(it,rec){ayCur=it;ayWseg=null;const r=(RECITERS||[]).find(x=>'mq:'+x.id===rec);if(!r){toast('القارئ ده مش متاح دلوقتي.');resetPlay();return}let rr=r;if(r.list&&r.list.length&&!r.list.includes(+it[0])){const alt=(RECITERS||[]).find(x=>x.base===r.base&&x.type===r.type&&x.id!==r.id&&(!x.list||!x.list.length||x.list.includes(+it[0])))||(RECITERS||[]).find(x=>x.base===r.base&&x.id!==r.id&&(!x.list||!x.list.length||x.list.includes(+it[0])));if(alt)rr=alt}
+ if(rr===r&&r.list&&r.list.length&&!r.list.includes(+it[0])){ayAudio.pause();ayMq=null;while(ayQueue.length&&ayQueue[0][0]===it[0])ayQueue.shift();toast('🎙 '+r.name+' مش مسجّل سورة '+(Q[it[0]-1]?Q[it[0]-1].name:'')+' على mp3quran. اختار قارئ تاني.');typeof pgStop==='function'&&pgStop(true);resetPlay();return}const url=String(rr.server).replace(/^http:/,'https:')+String(it[0]).padStart(3,'0')+'.mp3';
+ mqTiming(rr.server,it[0]).then(T=>{if(ayCur!==it)return;const e=T&&T.find(x=>+x.ayah===+it[1]);const same=ayAudio.src===url;if(!same)ayAudio.src=url;ayMq={it,e,T,s:it[0]};
   const seek=()=>{if(e&&Math.abs(ayAudio.currentTime*1000-e.start_time)>800)ayAudio.currentTime=e.start_time/1000};if(!same)ayAudio.addEventListener('loadedmetadata',seek,{once:true});else seek();
   if(!e){document.querySelectorAll('#rtext .playing').forEach(x=>x.classList.remove('playing'));const w=$('#apwhere');if(w)w.textContent='سورة '+(Q[it[0]-1]?Q[it[0]-1].name:'')+' كاملة';while(ayQueue.length&&ayQueue[0][0]===it[0])ayQueue.shift();if(!same||ayAudio.paused){ayAudio.currentTime=0}if(!mqWarned){mqWarned=true;toast('القارئ ده بيتشغّل بالسورة كاملة من أولها، من غير تظليل الآيات.')}}
   ayAudio.playbackRate=apSpd();ayAudio.play().catch(()=>{})})}
@@ -3258,6 +3259,7 @@ async function mnPerm(ask){try{const LN=window.Capacitor&&Capacitor.Plugins&&Cap
 document.addEventListener('click',async e=>{if(!e.target.closest('#mnperm'))return;const r=await mnPerm(true);toast(r==='granted'?'🔔 تمام، شريط التحكم هيظهر فوق وعلى شاشة القفل أول ما التلاوة تشتغل.':r==='denied'?'🔕 الإشعارات مقفولة. افتح إعدادات الموبايل ← التطبيقات ← نعيش بالآية ← الإشعارات، وشغّلها.':'🔔 الخاصية دي بتشتغل في تطبيق الأندرويد.')});
 function mnHide(){try{MNP&&MNP.hide().catch(()=>{})}catch(e){}}
 if(MNP){try{MNP.addListener('action',d=>{const a=d&&d.action;if(!ayAudio)return;if(a==='play')ayAudio.play().catch(()=>{});else if(a==='pause')ayAudio.pause();else if(a==='next'){const b=$('#apnext');b&&!b.disabled&&b.click()}else if(a==='prev'){const b=$('#apprev');b&&!b.disabled&&b.click()}else if(a==='stop'){const b=$('#apstop');b&&b.click();mnHide()}setTimeout(mnUpd,250)})}catch(e){}}
+['ayrsheet','recsheet'].forEach(id=>{const e=document.getElementById(id);if(e&&e.parentNode!==document.body)document.body.appendChild(e)});
 function setDraw(){const mk=mmode()==='print'?(qtjOn()?'print':'printbw'):'digital',th=mtCur(),rep=store.get('ayrep',1),sp=apSpd();
  $('#setin').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><b>⚙️ الإعدادات</b><button class="chip" data-close>✕ قفل</button></div>
  <div class="sg">📖 المصحف</div>
@@ -3269,7 +3271,7 @@ function setDraw(){const mk=mmode()==='print'?(qtjOn()?'print':'printbw'):'digit
  <div class="sr"><span>تكرار الآية لما تختار «الآية دي بس»</span>${[1,3,5,10].map(n=>`<button class="chip${n===rep?' on':''}" data-srep="${n}">${ar(n)}×</button>`).join('')}</div>
  <div class="sr"><span>سرعة التلاوة</span>${[0.75,1,1.25,1.5].map(n=>`<button class="chip${n===sp?' on':''}" data-sspd="${n}">${ar(String(n))}x</button>`).join('')}</div>
  <div class="sg">🔔 الإشعارات</div>
- <div class="sr"><span>شريط التحكم في التلاوة فوق وعلى شاشة القفل</span><button class="chip" id="mnperm">🔔 تفعيل الإشعارات</button></div>
+ <div class="sr"><span>شريط التحكم في التلاوة فوق وعلى شاشة القفل</span><button class="chip" id="mnperm">🔔 تفعيل الإشعارات</button><button class="chip" data-sact="mntest">🧪 جرّب الإشعار</button></div><p class="note" id="mnres" style="margin:2px 0"></p>
  <div class="sg">🌙 الشكل واللغة</div>
  <div class="sr"><button class="chip" data-sact="theme">🌙 الوضع الليلي / النهاري</button><button class="chip" data-sact="lang">🌐 اللغة</button></div>
  <div class="sg">ℹ️ عن التطبيق</div>
@@ -3284,6 +3286,7 @@ $('#setsheet').addEventListener('click',e=>{const sh=$('#setsheet');if(e.target=
  if(e.target.closest('[data-mk]')){setTimeout(setDraw,30);return}
  const a=e.target.closest('[data-sact]');if(!a)return;const k=a.dataset.sact;
  if(k==='rec'){sh.classList.remove('open');$('#ayrq').value='';ayrList();$('#ayrsheet').classList.add('open')}
+ if(k==='mntest'){(async()=>{const o=$('#mnres');const p=await mnPerm(true);if(!MNP){o.textContent='الخاصية دي بتشتغل في تطبيق الأندرويد بس.';return}try{await MNP.show({title:'تجربة: نعيش بالآية',text:'لو شايف الشريط ده فوق يبقى الإشعارات شغالة',playing:true});o.textContent='✅ اتبعت. اسحب الشاشة من فوق وشوف الشريط. (إذن الإشعارات: '+p+')'}catch(x){o.textContent='❌ '+(x&&x.message||x)+' (إذن الإشعارات: '+p+')'}})();return}
  if(k==='theme'){$('#themebtn').click();setDraw()}
  if(k==='lang'){sh.classList.remove('open');$('#langbtn').click()}});
 function mqTick(){if(!ayMq||!ayMq.e||!ayMq.T||!ayAudio||ayAudio.paused)return;const t=ayAudio.currentTime*1000,m=ayMq;
