@@ -104,7 +104,7 @@ public class MediaNotifPlugin extends Plugin {
         PendingIntent content = open == null ? null : PendingIntent.getActivity(c, 10, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH)
-            .setSmallIcon(c.getApplicationInfo().icon)
+            .setSmallIcon(playing ? android.R.drawable.ic_media_play : android.R.drawable.ic_media_pause)
             .setContentTitle(title)
             .setContentText(text)
             .setContentIntent(content)
@@ -121,7 +121,11 @@ public class MediaNotifPlugin extends Plugin {
             .setStyle(new androidx.media.app.NotificationCompat.MediaStyle()
                 .setMediaSession(session.getSessionToken())
                 .setShowActionsInCompactView(0, 1, 2));
-        try { NotificationManagerCompat.from(c).notify(NID, b.build()); } catch (SecurityException ignored) {}
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(c, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            if (getActivity() != null) androidx.core.app.ActivityCompat.requestPermissions(getActivity(), new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 7302);
+            throw new RuntimeException("perm");
+        }
+        NotificationManagerCompat.from(c).notify(NID, b.build());
     }
 
     @Override
